@@ -1,0 +1,1306 @@
+//@version=6
+import Trendoscope/Drawing/2 as dr
+import Trendoscope/ZigzagLite/3 as zg
+import Trendoscope/FibRatios/1 as fibs
+
+indicator('HPM Intrabar', 'HPM-IB', overlay = true, max_lines_count = 500, max_labels_count = 500, max_bars_back = 5000)
+zigzagLength = input.int(13, step = 5, minval = 0, title = 'Length', group = 'Zigzag', tooltip = 'Zigzag length', display = display.none)
+numberOfPivots = input.int(6, 'Number of Pivots', group = 'Zigzag', minval = 0 , tooltip = 'Number of pivots to match for pattern', display = display.none)
+priceSource = input.string('High/Low', 'Price Source', options = ['High/Low', 'Close/Close', 'Open/Open', 'Hybrid'], group = 'Zigzag', tooltip = 'High/Low=wicks | Close/Close=body only | Open/Open=opens | Hybrid=body extremes')
+realtimeOffset = input.int(0, 'Offset', minval = 0, maxval = 5000, group = 'Zigzag', tooltip = 'Bars to wait before confirming pivot')
+
+// ===== PROJECTION REALTIME UPDATE (UNCONFIRMED) =====
+updateProjectionEveryBar = input.bool(true, title = 'Update Projection Every Bar', group = 'Projection', tooltip = 'When enabled, the UNCONFIRMED / projection box+arrow will redraw on every candle (not only when a new extreme is made). Works with Offset.')
+projectionAnchorMode = input.string('Candle (Same as Price Source)', title = 'Every-Bar Anchor Mode', options = ['Candle (Same as Price Source)', 'Candle (Opposite Wick)', 'Pivot (Original)'], group = 'Projection', tooltip = 'How to pick the moving anchor price when Update Projection Every Bar is ON. “Pivot (Original)” keeps the original pivot-only behavior (will usually look static between new extremes).')
+
+// ===== IN-WINDOW PROJECTION BASE (NEW) =====
+// When ON: the projection box + arrow measure their base HEIGHT and WIDTH from the extreme
+// (highest high / lowest low) found INSIDE the last <window> bars, instead of from the previous
+// zigzag pivot (which can be much further back than the Zigzag Length). The min/max/median
+// ratios are then applied to this tighter in-window leg exactly like before.
+useInWindowProjectionBase = input.bool(true, title = 'Measure Projection From In-Window Extreme', group = 'Projection', tooltip = 'ON = project from the highest high / lowest low inside the recent window (see Window Length below). OFF = original behavior (project from the previous pivot).')
+inWindowLengthMode = input.string('Zigzag Length', title = 'In-Window Length Source', options = ['Zigzag Length', 'Custom'], group = 'Projection', tooltip = 'Which lookback window to scan for the in-window extreme. "Zigzag Length" uses the same Length as the Zigzag. "Custom" uses the value below.')
+inWindowCustomLength = input.int(8, title = 'Custom Window Length (bars)', group = 'Projection', minval = 1, maxval = 5000, tooltip = 'Number of bars in the window when In-Window Length Source = Custom.')
+// ===================================================
+
+// ===== INTRABAR CONFIRMATION PRICE DETECTION =====
+showIntrabarLine = input.bool(true, title='Show Confirmation Price Line', group = 'Pivot Confirmation', tooltip = 'Show horizontal line at EXACT intrabar price where pivot was confirmed (High for bullish, Low for bearish)')
+intrabarLineLength = input.int(20, title='Confirmation Line Length', group = 'Pivot Confirmation', minval = 5, maxval = 100, tooltip = 'Length of confirmation price horizontal line (in bars)')
+intrabarLineWidth = input.int(2, title='Confirmation Line Width', group = 'Pivot Confirmation', minval = 1, maxval = 5, tooltip = 'Width of confirmation price line')
+showEarlyPivotPreview = input.bool(false, title='Early Pivot Preview (Offset=0)', group = 'Pivot Confirmation', tooltip = 'When Offset > 0, show an EARLY preview signal using a second ZigZag with Offset=0. This does NOT change the real confirmed pivots; it only gives an early heads-up.')
+// ==================================================
+
+showBoxSize = input.bool(false, title='Show Box Size', group = 'Display', tooltip = 'Toggle to show the size of the box')
+showLabels = input.bool(true, title='Show Pattern Labels', group = 'Display', tooltip = 'Toggle to show/hide the detailed pattern information labels')
+showZigzagMetrics = input.bool(false, title='Show Zigzag Leg Metrics', group = 'Display', tooltip = 'Show height and width in points for each zigzag leg')
+maxZigzagLabels = input.int(10, title='Max Zigzag Labels', group = 'Display', minval = 1, maxval = 20, tooltip = 'Maximum number of zigzag leg labels to display (to avoid limits)')
+zigzagLabelPosition = input.string('Auto', title='Label Position', group = 'Display', options = ['Auto', 'Above', 'Below', 'Left', 'Right'], tooltip = 'Position labels relative to zigzag legs to avoid obstruction')
+zigzagLabelDistance = input.float(1.0, title='Label Distance', group = 'Display', minval = 0.5, maxval = 5.0, step = 0.5, tooltip = 'Distance multiplier for label positioning')
+zigzagLabelSize = input.string('Tiny', title='Label Size', group = 'Display', options = ['Tiny', 'Small', 'Normal', 'Large'], tooltip = 'Size of zigzag leg labels')
+showProjectionArrowLabels = input.bool(false, title='Show Projection Arrow Labels', group = 'Display', tooltip = 'Show height, width, and ratio labels for projection arrows')
+projectionLabelSize = input.string('Small', title='Projection Label Size', group = 'Display', options = ['Tiny', 'Small', 'Normal', 'Large'], tooltip = 'Size of projection arrow labels')
+projectionLabelPosition = input.string('Auto', title='Arrow Label Position', group = 'Display', options = ['Auto', 'Above', 'Below', 'Left', 'Right'], tooltip = 'Position arrow labels to avoid obstruction')
+projectionLabelDistance = input.float(1.5, title='Arrow Label Distance', group = 'Display', minval = 0.5, maxval = 5.0, step = 0.5, tooltip = 'Distance multiplier for arrow label positioning')
+projectionLabelBackground = input.bool(true, title='Arrow Label Background', group = 'Display', tooltip = 'Show background color for arrow labels (uncheck for transparent background)')
+
+// GUIDE LINES FROM ARROW TIPS & BOX EDGES
+showArrowGuideLines = input.bool(false, title='Show Arrow Tip H/V Guides', group = 'Display', tooltip = 'Master toggle to draw guide lines from the projection arrow tip (both confirmed and projection)')
+arrowGuideHorizontal = input.bool(true, title='Arrow Guides: Horizontal', group = 'Display', tooltip = 'Draw horizontal guide lines from the projection arrow tip', inline = 'arrowGuides')
+arrowGuideVertical   = input.bool(true, title='Vertical', group = 'Display', tooltip = 'Draw vertical guide lines from the projection arrow tip', inline = 'arrowGuides')
+
+showBoxEdgeGuideLines = input.bool(false, title='Show Box Edge H/V Guides', group = 'Display', tooltip = 'Master toggle to draw guide lines from the projection box edges (top/bottom/left/right)')
+boxGuideHorizontal = input.bool(true, title='Box Guides: Horizontal', group = 'Display', tooltip = 'Draw horizontal guide lines from the top and bottom of the projection box', inline = 'boxGuides')
+boxGuideVertical   = input.bool(true, title='Vertical', group = 'Display', tooltip = 'Draw vertical guide lines from the left and right edges of the projection box', inline = 'boxGuides')
+
+// GUIDE LINE COLORS (user-configurable, bright for dark themes)
+confirmGuideColor    = input.color(color.yellow, title='Confirmed Guide Line Color', group = 'Display', tooltip = 'Color for guide lines of confirmed (static) patterns')
+projectionGuideColor = input.color(color.aqua,   title='Projection Guide Line Color', group = 'Display', tooltip = 'Color for guide lines of projection/unconfirmed (dynamic) patterns')
+
+// ARROW EXTENSION CONTROLS
+extendPatternArrowsLeft = input.bool(false, title='Extend Pattern Arrows Left', group = 'Arrow Extensions', tooltip = 'Extend confirmation pattern arrows to the left edge of the chart')
+extendPatternArrowsRight = input.bool(false, title='Extend Pattern Arrows Right', group = 'Arrow Extensions', tooltip = 'Extend confirmation pattern arrows to the right edge of the chart')
+extendProjectionArrowLeft = input.bool(false, title='Extend Projection Arrow Left', group = 'Arrow Extensions', tooltip = 'Extend the projection arrow to the left edge of the chart')
+extendProjectionArrowRight = input.bool(false, title='Extend Projection Arrow Right', group = 'Arrow Extensions', tooltip = 'Extend the projection arrow to the right edge of the chart')
+
+// PROJECTION BOX CORNER RAYS
+showBoxCornerRays = input.bool(true, title='Show Projection Box Corner Rays', group = 'Display', tooltip = 'Draw diagonal rays from the projection box corners')
+
+// AI BACKTESTING AUTOMATION CONTROLS
+showCurrentPosition = input.bool(false, title='Show Current Position Marker', group = 'AI Backtesting', tooltip = 'Show a marker indicating your current position in historical backtesting data')
+currentPositionColor = input.color(color.yellow, title='Current Position Color', group = 'AI Backtesting', tooltip = 'Color for the current position marker')
+currentPositionStyle = input.string('Vertical Line', title='Position Marker Style', group = 'AI Backtesting', options = ['Vertical Line', 'Label', 'Both'], tooltip = 'How to display the current position marker')
+
+// SINGLE PIVOT SELECTION FOR FOCUSED ANALYSIS
+enableSinglePivot = input.bool(false, title='Enable Single Pivot Mode', group = 'Single Pivot Analysis', tooltip = 'Enable to display projections for only one selected historical pivot. This allows focused analysis without chart clutter.')
+selectedPivotIndex = input.int(1, title='Selected Pivot Index', group = 'Single Pivot Analysis', minval = 1, maxval = 20, tooltip = 'Select which historical pivot to display (1 = most recent complete pattern, 2 = second most recent, etc.). Maximum 20 for performance.')
+showPivotInfoLabel = input.bool(false, title='Show Pivot Info Label', group = 'Single Pivot Analysis', tooltip = 'Show an informational label indicating which pivot is selected (can clutter chart if enabled)')
+
+// DOUBLE PIVOT & RATIO CHANGE MARKERS
+showDoublePivotMarkers = input.bool(true, title='Mark Double Pivots', group = 'Event Markers', tooltip = 'Show markers on candles where double pivots occurred during zigzag formation')
+showRatioChangeMarkers = input.bool(true, title='Mark Ratio Changes', group = 'Event Markers', tooltip = 'Show markers on candles where min/max/median ratio changes occurred')
+markerSize = input.string('Small', title='Marker Size', group = 'Event Markers', options = ['Tiny', 'Small', 'Normal'], tooltip = 'Size of event marker labels')
+
+// FORWARD ZIGZAG WHEN OFFSET IS ENABLED
+showForwardZigzag = input.bool(true, title='Show Forward Zigzag', group = 'Offset Forward View', tooltip = 'When offset > 0, automatically show zigzag legs from offset position to current bar')
+showForwardConfirmationFlags = input.bool(true, title='Show Forward Confirmation Flags', group = 'Offset Forward View', tooltip = 'Show confirmation flags on forward zigzag legs (only when offset > 0)')
+
+// PIVOT CONFIRMATION MARKERS
+showConfirmationFlag = input.bool(true, title='Show Confirmation Flag', group = 'Pivot Confirmation', tooltip = 'Show flag emoji at confirmation candle')
+flagOnly = input.bool(false, title='Flag Only (Hide Number)', group = 'Pivot Confirmation', tooltip = 'Show only flag without zigzag length number')
+showConfirmationLabel = input.bool(true, title='Show Confirmation H/W Label', group = 'Pivot Confirmation', tooltip = 'Show labels with height and width metrics at confirmation moment')
+flagDistance = input.float(1.0, title='Flag Distance from Candle', group = 'Pivot Confirmation', minval = 0.3, maxval = 50.0, step = 0.1, tooltip = 'Adjust flag distance from candle (0.3=close, 1.0=normal, 50.0=very far)')
+connectorLineLength = input.float(100.0, title='Connector Line Length %', group = 'Pivot Confirmation', minval = 10.0, maxval = 100.0, step = 5.0, tooltip = 'Length of dotted connector line as percentage of full distance (100%=full length to flag, 50%=halfway, etc.)')
+showZigzagLengthNumber = input.bool(true, title='Show Zigzag Length Number', group = 'Pivot Confirmation', tooltip = 'Show zigzag length number near flag')
+zigzagLengthNumberSize = input.string('Small', title='Zigzag Length Number Size', group = 'Pivot Confirmation', options = ['Tiny', 'Small', 'Normal', 'Large'], tooltip = 'Size of the zigzag length number label near flag')
+confirmationLabelSize = input.string('Small', title='Confirmation Label Size', group = 'Pivot Confirmation', options = ['Tiny', 'Small', 'Normal'], tooltip = 'Size of confirmation labels')
+
+projectionBullishColor = input.color(color.lime, 'Bullish Colors', inline = 'bullc', display = display.none, group = 'Display')
+labelBullishColor = input.color(color.green, '', inline = 'bullc', display = display.none, tooltip = 'Projection and label colors for bullish projections', group = 'Display')
+projectionBearishColor = input.color(color.orange, 'Bearish Colors', inline = 'bearc', display = display.none, group = 'Display')
+labelBearishColor = input.color(color.red, '', inline = 'bearc', display = display.none, tooltip = 'Projection and label colors for bearish projections', group = 'Display')
+
+type PatternData
+    array<float> ratios
+    array<zg.Pivot> lastOccurence
+
+type StoredPattern
+    array<zg.Pivot> pivots
+
+method tostring(PatternData this) =>
+    // FORMAT TIME: force TradingView chart timezone (Eastern / New York) and show AM/PM, add ET suffix
+    strValue = 'Last Occurence : ' + str.format_time(this.lastOccurence.get(1).point.time, "yyyy-MM-dd hh:mm a", "America/New_York") + " ET" + '\nLast retracement :' + str.tostring(this.ratios.last()) + '\nMax retracement :' + str.tostring(this.ratios.max()) + '\nMin retracement :' + str.tostring(this.ratios.min()) + '\nMedian retracement :' + str.tostring(this.ratios.median()) + '\nNumber of Occurences :' + str.tostring(this.ratios.size())
+    strValue
+
+type PatternDrawing
+    array<dr.Line> currentPattern
+    array<dr.Line> lastOccurence
+    dr.Box projectionRange
+    dr.Label projectionDetails
+    dr.Label boxSizeLabel
+    dr.Line medianProjection
+    array<dr.Label> zigzagLabels
+    dr.Label projectionArrowLabel
+    array<dr.Line> boxCornerRays
+    array<dr.Line> arrowGuideLines
+    array<dr.Line> boxGuideLines
+
+// No complex types needed - using simple High/Low detection
+
+depth = numberOfPivots + 2
+useRealTimeBars = true
+atr_value = ta.atr(14)  // Calculate ATR once per bar
+
+offset = realtimeOffset
+
+indicators = matrix.new<float>()
+indicatorNames = array.new<string>()
+
+priceHigh = switch priceSource
+    'High/Low' => high
+    'Close/Close' => close
+    'Open/Open' => open
+    'Hybrid' => math.max(open, close)
+    => high
+
+priceLow = switch priceSource
+    'High/Low' => low
+    'Close/Close' => close
+    'Open/Open' => open
+    'Hybrid' => math.min(open, close)
+    => low
+
+var zg.Zigzag zigzag = zg.Zigzag.new(zigzagLength, depth, offset)
+zigzag.calculate(array.from(priceHigh, priceLow))
+
+// FORWARD ZIGZAG: Create second instance with offset=0 to show forward legs when offset > 0
+var zg.Zigzag forwardZigzag = zg.Zigzag.new(zigzagLength, depth, 0)
+if realtimeOffset > 0 and (showForwardZigzag or showEarlyPivotPreview)
+    forwardZigzag.calculate(array.from(priceHigh, priceLow))
+
+// EVENT MARKER STORAGE - Track double pivots and ratio changes
+var array<label> doublePivotMarkers = array.new<label>()
+var array<label> ratioChangeMarkers = array.new<label>()
+
+// PIVOT CONFIRMATION MARKER STORAGE
+var array<line> intrabarCrossingLines = array.new<line>()  // CHANGED: renamed from confirmationHorizontalLines
+var array<dr.Line> confirmationDottedLines = array.new<dr.Line>()
+var array<label> confirmationFlags = array.new<label>()
+var array<label> confirmationLengthNumbers = array.new<label>()
+var array<label> confirmationLabels = array.new<label>()
+
+// FORWARD ZIGZAG STORAGE (for when offset > 0)
+var array<dr.Line> forwardZigzagLines = array.new<dr.Line>()
+var array<label> forwardConfirmationFlags = array.new<label>()
+var array<label> forwardConfirmationNumbers = array.new<label>()
+var array<dr.Line> forwardConfirmationDottedLines = array.new<dr.Line>()
+
+// EARLY PIVOT PREVIEW STORAGE (Offset=0 preview signals)
+var array<label> earlyPivotPreviewSignals = array.new<label>()
+
+// CRITICAL: Store confirmation prices permanently to prevent recalculation
+var array<float> storedConfirmationPrices = array.new<float>()
+var array<int> storedConfirmationBars = array.new<int>()
+
+// INTRABAR LATCH: Capture price on FIRST tick when confirmation triggers
+// CRITICAL: Using 'varip' instead of 'var' to persist across ticks within the same bar
+// 'var' rolls back on every tick during replay - 'varip' does NOT roll back!
+varip float intrabarLatchPrice  = na
+varip int   intrabarLatchBar    = -1
+varip bool  intrabarLatchLocked = false
+
+// Track previous ratio values to detect changes
+var float prevMinRatio = na
+var float prevMaxRatio = na
+var float prevMedianRatio = na
+
+// Marker size setting
+markerSizeValue = switch markerSize
+    'Tiny' => size.tiny
+    'Small' => size.small
+    'Normal' => size.normal
+    => size.small
+
+// Confirmation label size setting
+confirmationLabelSizeValue = switch confirmationLabelSize
+    'Tiny' => size.tiny
+    'Small' => size.small
+    'Normal' => size.normal
+    => size.small
+
+// Zigzag length number size setting
+zigzagLengthNumberSizeValue = switch zigzagLengthNumberSize
+    'Tiny' => size.tiny
+    'Small' => size.small
+    'Normal' => size.normal
+    'Large' => size.large
+    => size.small
+
+// DETECT AND MARK DOUBLE PIVOTS
+if zigzag.flags.doublePivot and showDoublePivotMarkers
+    doublePivotMarkers.push(label.new(bar_index, high, "DP", color = color.new(color.orange, 0), textcolor = color.white, style = label.style_label_down, size = markerSizeValue, tooltip = "Double Pivot at " + str.format_time(time, "yyyy-MM-dd hh:mm a", "America/New_York") + " ET"))
+
+// Calculate pattern extension settings - only right extension works properly with xloc.bar_time
+patternExtend = extendPatternArrowsRight ? extend.right : extend.none
+
+// Calculate projection extension settings for arrows (kept independent from box corner rays)
+projectionExtend = extendProjectionArrowLeft and extendProjectionArrowRight ? extend.both : extendProjectionArrowLeft ? extend.left : extendProjectionArrowRight ? extend.right : extend.none
+
+dr.LineProperties bullishPatternProperties = dr.LineProperties.new(xloc.bar_time, color = labelBullishColor, width = 2, extend = patternExtend)
+dr.LineProperties bearishPatternProperties = dr.LineProperties.new(xloc.bar_time, color = labelBearishColor, width = 2, extend = patternExtend)
+
+dr.LineProperties bullishProjectionProperties = dr.LineProperties.new(color = labelBullishColor, style = line.style_arrow_right, width = 1, extend = projectionExtend)
+dr.LineProperties bearishProjectionProperties = dr.LineProperties.new(color = labelBearishColor, style = line.style_arrow_right, width = 1, extend = projectionExtend)
+
+// Projection box properties: no extension, box stays local (rays handle diagonal projection)
+dr.BoxProperties bullishBoxProperties = dr.BoxProperties.new(color.new(projectionBullishColor, 80), color.new(projectionBullishColor, 90))
+dr.BoxProperties bearishBoxProperties = dr.BoxProperties.new(color.new(projectionBearishColor, 80), color.new(projectionBearishColor, 90))
+dr.LabelProperties bullishlblProperties = dr.LabelProperties.new(textcolor = chart.fg_color, style = label.style_label_lower_left, color = color.new(labelBullishColor, 90))
+dr.LabelProperties bearishLblProperties = dr.LabelProperties.new(textcolor = chart.fg_color, style = label.style_label_upper_left, color = color.new(labelBearishColor, 90))
+dr.LabelProperties bullishBoxLblProperties = dr.LabelProperties.new(textcolor = chart.fg_color, size = size.small, style = label.style_label_center, color = color.new(labelBullishColor, 90))
+dr.LabelProperties bearishBoxLblProperties = dr.LabelProperties.new(textcolor = chart.fg_color, size = size.small, style = label.style_label_center, color = color.new(labelBearishColor, 90))
+
+// Dynamic zigzag label properties based on user selection
+zigzagLabelSizeValue = switch zigzagLabelSize
+    'Tiny' => size.tiny
+    'Small' => size.small
+    'Normal' => size.normal
+    'Large' => size.large
+    => size.tiny
+
+// Dynamic projection label properties based on user selection
+projectionLabelSizeValue = switch projectionLabelSize
+    'Tiny' => size.tiny
+    'Small' => size.small
+    'Normal' => size.normal
+    'Large' => size.large
+    => size.small
+
+// Dynamic zigzag label properties based on pivot direction (will be set per label)
+dr.LabelProperties zigzagBullishLblProperties = dr.LabelProperties.new(textcolor = color.white, size = zigzagLabelSizeValue, style = label.style_label_center, color = color.new(color.green, 80))
+dr.LabelProperties zigzagBearishLblProperties = dr.LabelProperties.new(textcolor = color.white, size = zigzagLabelSizeValue, style = label.style_label_center, color = color.new(color.red, 80))
+
+// Properties for pivot-to-pivot distance labels
+dr.LabelProperties pivotDistanceLblProperties = dr.LabelProperties.new(textcolor = color.white, size = zigzagLabelSizeValue, style = label.style_label_center, color = color.new(color.purple, 80))
+
+// Dynamic projection label properties with optional background
+projectionLabelColor = projectionLabelBackground ? color.new(color.purple, 80) : color.new(color.purple, 100)
+dr.LabelProperties projectionLblProperties = dr.LabelProperties.new(textcolor = color.white, size = projectionLabelSizeValue, style = label.style_label_center, color = projectionLabelColor)
+
+// Diagonal ray properties for CONFIRMED boxes (green/red based on pivot direction)
+dr.LineProperties confirmedBullishRayProperties = dr.LineProperties.new(color = color.new(color.green, 50), width = 1)
+dr.LineProperties confirmedBearishRayProperties = dr.LineProperties.new(color = color.new(color.red, 50), width = 1)
+
+// Diagonal ray properties for UNCONFIRMED/PROJECTION boxes (blue for dynamic projection)
+dr.LineProperties unconfirmedRayProperties = dr.LineProperties.new(color = color.new(color.blue, 40), width = 1)
+
+// Guide line properties for confirmed vs projection (used for arrow tips and box edges)
+// Solid, bright lines by default for visibility on dark themes; fully user-color-configurable.
+dr.LineProperties confirmedGuideLineProperties   = dr.LineProperties.new(color = confirmGuideColor,    width = 2, style = line.style_solid, extend = extend.both)
+dr.LineProperties projectionGuideLineProperties = dr.LineProperties.new(color = projectionGuideColor, width = 2, style = line.style_solid, extend = extend.both)
+
+// Connector line properties for pivot confirmation markers (dotted lines from candle to flag)
+dr.LineProperties confirmationBullishConnectorProps = dr.LineProperties.new(color = color.new(color.green, 25), width = 2, style = line.style_dotted)
+dr.LineProperties confirmationBearishConnectorProps = dr.LineProperties.new(color = color.new(color.red, 25), width = 2, style = line.style_dotted)
+
+// Current position marker properties for AI backtesting
+var currentPositionLine = line.new(na, na, na, na)
+var currentPositionLabel = label.new(na, na)
+
+var allZigzagLabels = array.new<dr.Label>()  // Global array to track all zigzag labels
+
+// ===== INTRABAR CONFIRMATION PRICE LOGIC =====
+// When zigzag.flags.newPivot triggers:
+// - A NEW pivot just formed on the current bar (candle.pHighBar==0 or pLowBar==0)
+// - This NEW pivot confirms the PREVIOUS pivot
+// - The exact intrabar confirmation price = High (bullish) or Low (bearish) of THIS candle
+// - This works perfectly in replay mode at any timeframe (30m chart with 3m intervals)
+// =============================================
+
+method getMatchString(array<zg.Pivot> this, startIndex = 1) =>
+    matchstring = ''
+    for i = startIndex to this.size() - 2 by 1
+        for j = i + 1 to this.size() - 1 by 1
+            matchstring := matchstring + (this.get(i).point.price > this.get(j).point.price ? '1' : '0')
+            matchstring
+    matchstring
+
+method ratios(array<zg.Pivot> this) =>
+    ratios = array.new<float>()
+    for pivot in this
+        ratios.push(pivot.ratio)
+    ratios
+
+method tostring(array<float> this) =>
+    str.tostring(this)
+
+method tostring(array<int> this) =>
+    str.tostring(this)
+
+method update(map<string, PatternData> this, array<zg.Pivot> pivots) =>
+    matchstring = pivots.getMatchString()
+
+    PatternData currentObj = na
+    if this.contains(matchstring)
+        currentObj := this.get(matchstring)
+        currentObj
+    else
+        currentObj := PatternData.new(array.new<float>())
+        this.put(matchstring, currentObj)
+
+    currentObj.ratios.push(pivots.get(0).ratio)
+    currentObj.lastOccurence := pivots
+    currentObj.lastOccurence
+
+// THE DRAW METHOD: ENHANCED AS REQUESTED!
+method draw(array<zg.Pivot> pivots, PatternData patternInfo, int startIndex = 1, bool updateEveryBar = false, int slot = 0) =>
+    // IMPORTANT: keep separate drawing instances for CONFIRMED vs PROJECTION so they don't
+    // delete/clear each other when both are drawn on the same bar.
+    var PatternDrawing drawingConfirmed = PatternDrawing.new(array.new<dr.Line>(), array.new<dr.Line>(), dr.Box.new(), dr.Label.new(), dr.Label.new(), dr.Line.new(), array.new<dr.Label>(), dr.Label.new(), array.new<dr.Line>(), array.new<dr.Line>(), array.new<dr.Line>())
+    var PatternDrawing drawingProjection = PatternDrawing.new(array.new<dr.Line>(), array.new<dr.Line>(), dr.Box.new(), dr.Label.new(), dr.Label.new(), dr.Line.new(), array.new<dr.Label>(), dr.Label.new(), array.new<dr.Line>(), array.new<dr.Line>(), array.new<dr.Line>())
+    drawing = drawingConfirmed
+    if slot == 1
+        drawing := drawingProjection
+    // IMPORTANT: when drawing every bar, we must delete prior lines; otherwise we rapidly hit
+    // TradingView max_lines_count and parts (like the projection arrow) will stop appearing.
+    if drawing.currentPattern.size() > 0
+        for ln in drawing.currentPattern
+            ln.delete()
+        drawing.currentPattern.clear()
+    if drawing.lastOccurence.size() > 0
+        for ln in drawing.lastOccurence
+            ln.delete()
+        drawing.lastOccurence.clear()
+    drawing.medianProjection.delete()
+    drawing.projectionDetails.delete()
+    drawing.boxSizeLabel.delete()
+    drawing.projectionArrowLabel.delete()
+    // Clear any existing corner rays
+    if drawing.boxCornerRays.size() > 0
+        for ln in drawing.boxCornerRays
+            ln.delete()
+        drawing.boxCornerRays.clear()
+    // Clear any existing guide lines from previous draw
+    if drawing.arrowGuideLines.size() > 0
+        for ln in drawing.arrowGuideLines
+            ln.delete()
+        drawing.arrowGuideLines.clear()
+    if drawing.boxGuideLines.size() > 0
+        for ln in drawing.boxGuideLines
+            ln.delete()
+        drawing.boxGuideLines.clear()
+    // Clear existing zigzag labels to prevent duplicates
+    if drawing.zigzagLabels.size() > 0
+        for lbl in drawing.zigzagLabels
+            lbl.delete()
+        drawing.zigzagLabels.clear()
+    currentDir = pivots.get(startIndex).dir
+
+    // Base anchor (original)
+    lastPrice = pivots.get(startIndex + 1).point.price
+    currentPrice = pivots.get(startIndex).point.price
+    lastBar = pivots.get(startIndex + 1).point.index
+    currentBar = pivots.get(startIndex).point.index
+
+    // If this is the UNCONFIRMED/projection draw (startIndex=0), optionally anchor to the
+    // current candle (accounting for Offset) so it updates on every bar.
+    useEveryBarAnchor = updateEveryBar and startIndex == 0
+    anchorModePivot = projectionAnchorMode == 'Pivot (Original)'
+    useCandleAnchor = useEveryBarAnchor and not anchorModePivot
+
+    // The "analysis bar" is always bar_index - offset (same logic as the rest of the script).
+    analysisOffset = offset
+
+    if useEveryBarAnchor
+        // Anchor the "current" bar to the analysis bar (bar_index - offset)
+        // so this works the same way when Offset > 0.
+        currentBar := math.max(bar_index - analysisOffset, 0)
+
+        if useCandleAnchor
+            // Use the candle values AT the analysis bar (i.e., [offset] from realtime).
+            candleHi = priceHigh[analysisOffset]
+            candleLo = priceLow[analysisOffset]
+
+            // Infer leg direction from the last CONFIRMED pivot (index 1):
+            // bullish (low pivot) => current leg is moving up, bearish (high pivot) => moving down.
+            legUp = pivots.size() > 1 ? pivots.get(1).dir < 0 : true
+
+            candidatePrice = projectionAnchorMode == 'Candle (Opposite Wick)' ? (legUp ? candleLo : candleHi) : (legUp ? candleHi : candleLo)
+            currentPrice := na(candidatePrice) ? currentPrice : candidatePrice
+
+    // ===== IN-WINDOW PROJECTION BASE (NEW) =====
+    // Replace the projection base anchor (lastPrice/lastBar) with the extreme found INSIDE the
+    // recent window, so the projected box HEIGHT and WIDTH are measured within the window instead
+    // of all the way back to the previous pivot (which can be further than the Zigzag Length).
+    // Everything downstream (min/max/median ratio math for the box + arrow) is unchanged, so the
+    // ratios are simply applied to this tighter in-window leg, exactly like before.
+    if useInWindowProjectionBase
+        winLen = inWindowLengthMode == 'Custom' ? inWindowCustomLength : zigzagLength
+        winLen := math.max(winLen, 1)
+        // currentDir < 0 => current pivot is a LOW (bullish leg up), so the base of the move is
+        // the HIGHEST HIGH inside the window. Otherwise the current pivot is a HIGH (bearish leg
+        // down), so the base of the move is the LOWEST LOW inside the window.
+        lookForHigh = currentDir < 0
+        float winExtremePrice = na
+        int   winExtremeBar   = na
+        for k = 0 to winLen - 1
+            b = currentBar - k
+            hoff = bar_index - b
+            if b >= 0 and hoff >= 0 and hoff <= 5000
+                candHi = priceHigh[hoff]
+                candLo = priceLow[hoff]
+                if lookForHigh
+                    if na(winExtremePrice) or candHi > winExtremePrice
+                        winExtremePrice := candHi
+                        winExtremeBar   := b
+                else
+                    if na(winExtremePrice) or candLo < winExtremePrice
+                        winExtremePrice := candLo
+                        winExtremeBar   := b
+        if not na(winExtremePrice) and not na(winExtremeBar)
+            lastPrice := winExtremePrice
+            lastBar   := winExtremeBar
+    // ===== END IN-WINDOW PROJECTION BASE =====
+
+    // Use bar-time points so pattern lines render with xloc.bar_time properties.
+    analysisTime = useEveryBarAnchor ? time[analysisOffset] : pivots.get(startIndex).point.time
+    // Two representations of the same anchor:
+    // - bar-time point for pattern legs (xloc.bar_time)
+    // - bar-index point for projection box/arrow math (index-based bars)
+    dynamicAnchorPointTime = useEveryBarAnchor and not na(analysisTime) ? chart.point.from_time(analysisTime, currentPrice) : chart.point.from_index(currentBar, currentPrice)
+    dynamicAnchorPointIndex = chart.point.from_index(currentBar, currentPrice)
+
+    patProps = currentDir < 0 ? bullishPatternProperties : bearishPatternProperties
+    for i = startIndex to pivots.size() - 2 by 1
+        if useCandleAnchor and i == 0
+            drawing.currentPattern.push(dynamicAnchorPointTime.createLine(pivots.get(i + 1).point, patProps))
+        else
+            drawing.currentPattern.push(pivots.get(i).point.createLine(pivots.get(i + 1).point, patProps))
+    for i = 1 to patternInfo.lastOccurence.size() - 2 by 1
+        drawing.lastOccurence.push(patternInfo.lastOccurence.get(i).point.createLine(patternInfo.lastOccurence.get(i + 1).point, patProps))
+    drawing.currentPattern.draw()
+    drawing.lastOccurence.draw()
+    
+    ratioMin = patternInfo.ratios.min()
+    ratioMax = patternInfo.ratios.max()
+    priceMin = fibs.retracement(lastPrice, currentPrice, ratioMin)
+    priceMax = fibs.retracement(lastPrice, currentPrice, ratioMax)
+
+    barMin = int(currentBar + ratioMin * (currentBar - lastBar)) + 1
+    barMax = int(currentBar + ratioMax * (currentBar - lastBar)) + 1
+
+    drawing.projectionRange.p1 := chart.point.from_index(barMin, priceMin)
+    drawing.projectionRange.p2 := chart.point.from_index(barMax, priceMax)
+    drawing.projectionRange.properties := currentDir < 0 ? bullishBoxProperties : bearishBoxProperties
+    drawing.projectionRange.draw()
+
+    // Draw horizontal/vertical guide lines from the BOX edges (top/bottom/left/right)
+    // Colors: confirmed patterns (startIndex=1) use confirmedGuideLineProperties,
+    //          projection/unconfirmed patterns (startIndex=0) use projectionGuideLineProperties
+    if showBoxEdgeGuideLines and (boxGuideHorizontal or boxGuideVertical)
+        boxGuideProps = startIndex == 1 ? confirmedGuideLineProperties : projectionGuideLineProperties
+
+        // Define edge points once
+        topLeftEdge     = chart.point.from_index(barMin, priceMax)
+        topRightEdge    = chart.point.from_index(barMax, priceMax)
+        bottomLeftEdge  = chart.point.from_index(barMin, priceMin)
+        bottomRightEdge = chart.point.from_index(barMax, priceMin)
+
+        // Horizontal lines at box top (priceMax) and bottom (priceMin)
+        if boxGuideHorizontal
+            topLine    = topLeftEdge.createLine(topRightEdge, boxGuideProps)
+            bottomLine = bottomLeftEdge.createLine(bottomRightEdge, boxGuideProps)
+
+            topLine.properties.extend    := extend.both
+            bottomLine.properties.extend := extend.both
+
+            topLine.draw()
+            bottomLine.draw()
+
+            drawing.boxGuideLines.push(topLine)
+            drawing.boxGuideLines.push(bottomLine)
+
+        // Vertical lines at left (barMin) and right (barMax) edges of the box
+        if boxGuideVertical
+            leftTop    = topLeftEdge
+            leftBottom = bottomLeftEdge
+            rightTop   = topRightEdge
+            rightBottom= bottomRightEdge
+
+            leftLine  = leftTop.createLine(leftBottom, boxGuideProps)
+            rightLine = rightTop.createLine(rightBottom, boxGuideProps)
+
+            leftLine.properties.extend  := extend.both
+            rightLine.properties.extend := extend.both
+
+            leftLine.draw()
+            rightLine.draw()
+
+            drawing.boxGuideLines.push(leftLine)
+            drawing.boxGuideLines.push(rightLine)
+
+    // Draw diagonal rays from the projection box corners when enabled.
+    // 1) Top-left to bottom-right (matching the user-drawn example)
+    // 2) Top-right to bottom-left (second missing diagonal to complete the "X")
+    // Colors: Confirmed boxes (startIndex=1) = green/red, Unconfirmed/projection boxes (startIndex=0) = blue
+    if showBoxCornerRays
+        // Select ray properties based on whether this is confirmed (startIndex=1) or unconfirmed (startIndex=0)
+        rayProperties = startIndex == 1 ? (currentDir < 0 ? confirmedBullishRayProperties : confirmedBearishRayProperties) : unconfirmedRayProperties
+        
+        // Top-left corner
+        topLeft     = chart.point.from_index(barMin, priceMax)
+        bottomRight = chart.point.from_index(barMax, priceMin)
+        rayTLBR     = topLeft.createLine(bottomRight, rayProperties)
+        rayTLBR.properties.extend := extend.both
+        rayTLBR.draw()
+        drawing.boxCornerRays.push(rayTLBR)
+
+        // Top-right corner
+        topRight    = chart.point.from_index(barMax, priceMax)
+        bottomLeft  = chart.point.from_index(barMin, priceMin)
+        rayTRBL     = topRight.createLine(bottomLeft, rayProperties)
+        rayTRBL.properties.extend := extend.both
+        rayTRBL.draw()
+        drawing.boxCornerRays.push(rayTRBL)
+
+    // Add the detailed pattern ratios label (from original historical pattern matcher)
+    if showLabels
+        drawing.projectionDetails.lblText := patternInfo.tostring()
+        drawing.projectionDetails.point := chart.point.from_index(barMax, priceMax)
+        drawing.projectionDetails.properties := currentDir < 0 ? bullishlblProperties : bearishLblProperties
+        drawing.projectionDetails.draw()
+
+    // --- ENHANCED: Calculate and display box width in bars & minutes ---
+    boxWidth = barMax - barMin
+    boxHeight = priceMax - priceMin
+
+    // Determine how many minutes per bar based on chart timeframe
+    minutesPerBar = switch
+        timeframe.isminutes => timeframe.multiplier
+        timeframe.isseconds => timeframe.multiplier / 60
+        timeframe.isdaily   => 24 * 60
+        timeframe.isweekly  => 24 * 60 * 7
+        timeframe.ismonthly => 24 * 60 * 30
+        => na
+
+    boxWidthMinutes = na(minutesPerBar) ? na : boxWidth * minutesPerBar
+
+    // Format and display both widths with ratios
+    if showBoxSize
+        // Calculate height/width and width/height ratios
+        hwRatio = boxWidth > 0 ? boxHeight / boxWidth : 0
+        whRatio = boxHeight > 0 ? boxWidth / boxHeight : 0
+        hwRatioFormatted = str.tostring(hwRatio, format.mintick)
+        whRatioFormatted = str.tostring(whRatio, format.mintick)
+        
+        boxDimensionsText = "W: " + str.tostring(boxWidth) + " bars"
+        boxDimensionsText := boxDimensionsText + " | " + (na(boxWidthMinutes) ? "N/A" : ("W: " + str.tostring(boxWidthMinutes) + " min"))
+        boxDimensionsText := boxDimensionsText + "\nH: " + str.tostring(boxHeight, format.mintick)
+        boxDimensionsText := boxDimensionsText + "\nW/H:" + whRatioFormatted + " H/W:" + hwRatioFormatted
+        
+        // Position the box size label in the middle of the box
+        middleBar = (barMin + barMax) / 2
+        middlePrice = (priceMin + priceMax) / 2
+        drawing.boxSizeLabel.lblText := boxDimensionsText
+        drawing.boxSizeLabel.point := chart.point.from_index(middleBar, middlePrice)
+        drawing.boxSizeLabel.properties := currentDir < 0 ? bullishBoxLblProperties : bearishBoxLblProperties
+        drawing.boxSizeLabel.draw()
+
+    ratioMedium = patternInfo.ratios.median()
+    priceMedian = fibs.retracement(lastPrice, currentPrice, ratioMedium)
+    barMedian = int(currentBar + ratioMedium * (currentBar - lastBar)) + 1
+
+    // Projection arrow is index-based (bar calculations use indexes); keep points index-based to avoid xloc mismatch.
+    projStartPoint = useCandleAnchor and startIndex == 0 ? dynamicAnchorPointIndex : pivots.get(startIndex).point
+    drawing.medianProjection := projStartPoint.createLine(chart.point.from_index(barMedian, priceMedian), currentDir < 0 ? bullishProjectionProperties : bearishProjectionProperties)
+    drawing.medianProjection.draw()
+
+    // Draw horizontal/vertical guide lines from the ARROW tip (median projection point)
+    // Colors: confirmed patterns (startIndex=1) use confirmedGuideLineProperties,
+    //          projection/unconfirmed patterns (startIndex=0) use projectionGuideLineProperties
+    if showArrowGuideLines and (arrowGuideHorizontal or arrowGuideVertical)
+        arrowGuideProps = startIndex == 1 ? confirmedGuideLineProperties : projectionGuideLineProperties
+
+        arrowTip = chart.point.from_index(barMedian, priceMedian)
+
+        // Horizontal line through arrow tip across the box width
+        if arrowGuideHorizontal
+            arrowLeft  = chart.point.from_index(barMin, priceMedian)
+            arrowRight = chart.point.from_index(barMax, priceMedian)
+            arrowHLine = arrowLeft.createLine(arrowRight, arrowGuideProps)
+
+            arrowHLine.properties.extend := extend.both
+            arrowHLine.draw()
+
+            drawing.arrowGuideLines.push(arrowHLine)
+
+        // Vertical line through arrow tip across the box height
+        if arrowGuideVertical
+            arrowTop    = chart.point.from_index(barMedian, priceMax)
+            arrowBottom = chart.point.from_index(barMedian, priceMin)
+            arrowVLine  = arrowTop.createLine(arrowBottom, arrowGuideProps)
+
+            arrowVLine.properties.extend := extend.both
+            arrowVLine.draw()
+
+            drawing.arrowGuideLines.push(arrowVLine)
+
+    // Add projection arrow labels if enabled
+    if showProjectionArrowLabels
+        // Calculate projection arrow metrics
+        arrowStartPrice = useCandleAnchor and startIndex == 0 ? currentPrice : pivots.get(startIndex).point.price
+        arrowEndPrice = priceMedian
+        arrowStartBar = useCandleAnchor and startIndex == 0 ? currentBar : pivots.get(startIndex).point.index
+        arrowEndBar = barMedian
+        
+        // Calculate height, width, and ratio for the arrow
+        arrowHeight = math.abs(arrowEndPrice - arrowStartPrice)
+        arrowWidth = math.abs(arrowEndBar - arrowStartBar)
+        arrowRatio = ratioMedium  // This is the median ratio from all historical occurrences of this pattern
+        
+        // Base position at midpoint of the arrow
+        arrowMidBar = int((arrowStartBar + arrowEndBar) / 2)
+        arrowMidPrice = (arrowStartPrice + arrowEndPrice) / 2
+        
+        // Calculate dynamic distance based on current price range and user multiplier
+        arrowPriceDistance = atr_value * projectionLabelDistance
+        arrowBarDistance = int(15 * projectionLabelDistance)  // Slightly larger base distance for arrow labels
+        
+        // Determine label position based on user selection
+        labelBar = arrowMidBar
+        labelPrice = arrowMidPrice
+        
+        switch projectionLabelPosition
+            'Above' =>
+                labelPrice := arrowMidPrice + arrowPriceDistance
+            'Below' =>
+                labelPrice := arrowMidPrice - arrowPriceDistance
+            'Left' =>
+                labelBar := arrowMidBar - arrowBarDistance
+            'Right' =>
+                labelBar := arrowMidBar + arrowBarDistance
+            'Auto' =>
+                // Smart auto positioning based on arrow direction
+                isUpwardArrow = arrowEndPrice > arrowStartPrice
+                if isUpwardArrow
+                    labelPrice := arrowMidPrice + arrowPriceDistance
+                else
+                    labelPrice := arrowMidPrice - arrowPriceDistance
+        
+        // Create label text with full precision formatting
+        arrowHeightFormatted = str.tostring(arrowHeight, format.mintick)
+        // Calculate height/width and width/height ratios
+        hwRatio = arrowWidth > 0 ? arrowHeight / arrowWidth : 0
+        whRatio = arrowHeight > 0 ? arrowWidth / arrowHeight : 0
+        hwRatioFormatted = str.tostring(hwRatio, format.mintick)
+        whRatioFormatted = str.tostring(whRatio, format.mintick)
+        arrowLabelText = "H:" + arrowHeightFormatted + "\nW:" + str.tostring(arrowWidth) + " bars\nW/H:" + whRatioFormatted + " H/W:" + hwRatioFormatted
+        
+        // Create and draw the projection arrow label with positioning
+        drawing.projectionArrowLabel.lblText := arrowLabelText
+        drawing.projectionArrowLabel.point := chart.point.from_index(labelBar, labelPrice)
+        drawing.projectionArrowLabel.properties := projectionLblProperties
+        drawing.projectionArrowLabel.draw()
+
+// === END OF DRAW METHOD ENHANCEMENT ===
+
+var patternMap = map.new<string, PatternData>()
+var completedPatterns = array.new<StoredPattern>()  // Store all completed patterns for single pivot selection
+
+var lastPatternBar = 0
+if zigzag.flags.newPivot and zigzag.zigzagPivots.size() == depth
+    lastConfirmedPivot = zigzag.zigzagPivots.get(1)
+    if lastConfirmedPivot.point.index > lastPatternBar
+        snapshot = zigzag.zigzagPivots.copy()
+        snapshot.shift()
+        
+        // === PIVOT CONFIRMATION MARKERS WITH INTRABAR DETECTION ===
+        // This is the EXACT moment the pivot at index 1 became confirmed (historical)
+        // bar_index = the FIRST CANDLE where confirmation happened
+        
+        // Get the pivot that just became confirmed
+        confirmedPivot = zigzag.zigzagPivots.get(1)
+        confirmedPivotPrice = confirmedPivot.point.price  // Historical pivot price
+        confirmedBar = confirmedPivot.point.index  // This is the actual pivot bar (historical)
+        
+        // CRITICAL: Confirmation candle accounts for offset
+        // With offset=0: bar_index is the confirmation candle
+        // With offset=100: confirmation happened 100 bars ago, so we need bar_index - offset
+        confirmationCandle = bar_index - offset
+        
+        // Get the pivot before it (the starting point of this leg)
+        if zigzag.zigzagPivots.size() >= 3
+            previousPivot = zigzag.zigzagPivots.get(2)
+            startPrice = previousPivot.point.price
+            startBar = previousPivot.point.index
+            
+            // Determine if bullish (low pivot) or bearish (high pivot)
+            isBullishPivot = confirmedPivot.dir < 0  // Negative dir = bullish (low pivot)
+            
+            // ===== EXACT INTRABAR CONFIRMATION PRICE (FIRST-TICK LATCH) =====
+            // We only want to capture the price ONCE on the first tick of this bar
+            // where zigzag.flags.newPivot is true. After that, we keep using the same
+            // latched price for the rest of this bar's ticks, and then reset on the next bar.
+
+            // 1. If we've moved to a new bar, reset the latch & lock
+            if bar_index != intrabarLatchBar
+                intrabarLatchBar    := bar_index
+                intrabarLatchPrice  := na
+                intrabarLatchLocked := false
+
+            // 2. On this bar, capture only on the FIRST tick where newPivot is true
+            // For bullish pivots, confirmation is tied to the HIGH of the confirmation candle at that moment.
+            // For bearish pivots, confirmation is tied to the LOW of the confirmation candle at that moment.
+            if not intrabarLatchLocked
+                intrabarLatchPrice  := isBullishPivot ? high[bar_index - confirmationCandle] : low[bar_index - confirmationCandle]
+                intrabarLatchLocked := true
+
+            // 3. Use the frozen price for everything on this bar
+            capturedPrice = intrabarLatchPrice
+
+            // Store permanently so it NEVER changes for this pivot
+            storedConfirmationPrices.push(capturedPrice)
+            storedConfirmationBars.push(confirmationCandle)
+
+            confirmationPrice = capturedPrice
+            // ===== END EXACT INTRABAR CONFIRMATION PRICE =====
+            
+            // Calculate HEIGHT (price distance from start to CONFIRMATION PRICE)
+            pivotHeight = math.abs(confirmationPrice - startPrice)
+            
+            // Calculate WIDTH (bars from start to CONFIRMATION CANDLE)
+            pivotWidth = confirmationCandle - startBar
+            
+            // 1. EXACT INTRABAR CONFIRMATION PRICE LINE
+            // CRITICAL: Only draw during LIVE replay when confirmation happens on current bar
+            // This prevents historical lines from showing at completed candle highs/lows
+            if showIntrabarLine and barstate.isrealtime
+                lineStart = confirmationCandle - int(intrabarLineLength / 2)
+                lineEnd = confirmationCandle + int(intrabarLineLength / 2)
+                
+                // Color: GREEN for bullish pivot confirmation, RED for bearish
+                lineColor = isBullishPivot ? color.new(color.green, 20) : color.new(color.red, 20)
+                
+                // Use the STORED price value (not a calculation)
+                frozenPrice = storedConfirmationPrices.last()
+                
+                horizontalLine = line.new(
+                     x1 = lineStart, 
+                     y1 = frozenPrice, 
+                     x2 = lineEnd, 
+                     y2 = frozenPrice, 
+                     color = lineColor, 
+                     width = intrabarLineWidth, 
+                     style = line.style_solid,
+                     extend = extend.none
+                     )
+                
+                intrabarCrossingLines.push(horizontalLine)
+            
+            // 2. FLAG EMOJI 🚩 with DOTTED LINE (optional toggle)
+            if showConfirmationFlag
+                // Calculate dynamic flag distance from candle
+                flagOffset = atr_value * flagDistance
+                
+                // CRITICAL: Anchor point must be at the CANDLE'S high/low (not close or confirmationPrice)
+                // This matches exactly how zigzag labels connect to pivots
+                candleAnchorPrice = isBullishPivot ? low[bar_index - confirmationCandle] : high[bar_index - confirmationCandle]
+                flagY = isBullishPivot ? candleAnchorPrice + flagOffset : candleAnchorPrice - flagOffset
+                
+                // Calculate connector line endpoint based on user-defined length percentage
+                // 100% = full line to flag, 50% = halfway, etc.
+                linePercentage = connectorLineLength / 100.0
+                connectorEndY = candleAnchorPrice + (flagY - candleAnchorPrice) * linePercentage
+                
+                // DOTTED LINE from CANDLE HIGH/LOW (VERTICAL - adjustable length)
+                anchorPt = chart.point.from_index(confirmationCandle, candleAnchorPrice)
+                connectorPt = chart.point.from_index(confirmationCandle, connectorEndY)
+                dottedLine = anchorPt.createLine(connectorPt, isBullishPivot ? confirmationBullishConnectorProps : confirmationBearishConnectorProps)
+                dottedLine.draw()
+                confirmationDottedLines.push(dottedLine)
+                
+                // Show flag emoji when flagOnly is OFF (normal mode shows both flag and number)
+                if not flagOnly
+                    flagLabel = label.new(
+                         x = confirmationCandle, 
+                         y = flagY, 
+                         text = "🚩",
+                         color = color.new(color.white, 100), 
+                         textcolor = isBullishPivot ? color.green : color.red, 
+                         style = label.style_none, 
+                         size = size.normal, 
+                         tooltip = "Pivot Confirmed\nConfirmation Bar: " + str.tostring(confirmationCandle) + "\nExact Intrabar Price: " + str.tostring(confirmationPrice, format.mintick) + " (" + (isBullishPivot ? "HIGH" : "LOW") + ")\nPivot at Bar: " + str.tostring(confirmedBar) + "\nPivot Price: " + str.tostring(confirmedPivotPrice, format.mintick) + "\nTime: " + str.format_time(time, "yyyy-MM-dd hh:mm a", "America/New_York") + " ET"
+                         )
+                    confirmationFlags.push(flagLabel)
+                
+                // 3. ZIGZAG LENGTH NUMBER (user-selectable size: tiny/small/normal/large)
+                // Only show if flagOnly is OFF (when showing both flag and number)
+                if showZigzagLengthNumber and not flagOnly
+                    // INCREASED offset to prevent overlap - scales with label size
+                    sizeMultiplier = switch zigzagLengthNumberSize
+                        'Tiny' => 0.4
+                        'Small' => 0.6
+                        'Normal' => 0.8
+                        'Large' => 1.2
+                        => 0.6
+                    
+                    numberOffset = atr_value * sizeMultiplier  // Dynamic offset based on size
+                    numberY = isBullishPivot ? flagY + numberOffset : flagY - numberOffset
+                    
+                    lengthNumberLabel = label.new(
+                         x = confirmationCandle, 
+                         y = numberY, 
+                         text = str.tostring(zigzagLength), 
+                         color = color.new(color.white, 100), 
+                         textcolor = isBullishPivot ? color.green : color.red, 
+                         style = label.style_none, 
+                         size = zigzagLengthNumberSizeValue, 
+                         tooltip = "Zigzag Length: " + str.tostring(zigzagLength)
+                         )
+                    confirmationLengthNumbers.push(lengthNumberLabel)
+                
+                // Show ONLY number if flagOnly is ON (hide flag emoji, show only number)
+                if showZigzagLengthNumber and flagOnly
+                    lengthNumberLabel = label.new(
+                         x = confirmationCandle, 
+                         y = flagY,  // Use flag position for number when flag is hidden
+                         text = str.tostring(zigzagLength), 
+                         color = color.new(color.white, 100), 
+                         textcolor = isBullishPivot ? color.green : color.red, 
+                         style = label.style_none, 
+                         size = zigzagLengthNumberSizeValue, 
+                         tooltip = "Zigzag Length: " + str.tostring(zigzagLength)
+                         )
+                    confirmationLengthNumbers.push(lengthNumberLabel)
+            
+            // 4. OPTIONAL H/W LABEL on intrabar crossing line (separate toggle)
+            if showConfirmationLabel
+                heightFormatted = str.tostring(pivotHeight, format.mintick)
+                hwRatio = pivotWidth > 0 ? pivotHeight / pivotWidth : 0
+                whRatio = pivotHeight > 0 ? pivotWidth / pivotHeight : 0
+                hwRatioFormatted = str.tostring(hwRatio, format.mintick)
+                whRatioFormatted = str.tostring(whRatio, format.mintick)
+                
+                labelText = "H:" + heightFormatted + "\nW:" + str.tostring(pivotWidth) + " bars\nW/H:" + whRatioFormatted + " H/W:" + hwRatioFormatted
+                
+                // Position label at END of intrabar crossing line
+                labelX = showIntrabarLine ? (confirmationCandle + int(intrabarLineLength / 2) + 2) : (confirmationCandle + 2)
+                labelY = confirmationPrice
+                
+                confirmationLabel = label.new(
+                     x = labelX, 
+                     y = labelY, 
+                     text = labelText, 
+                     color = isBullishPivot ? color.new(color.green, 80) : color.new(color.red, 80), 
+                     textcolor = color.white, 
+                     style = label.style_label_left, 
+                     size = confirmationLabelSizeValue
+                     )
+                confirmationLabels.push(confirmationLabel)
+        // === END PIVOT CONFIRMATION MARKERS ===
+        
+        // Get matchstring before updating to check for ratio changes
+        matchstring = snapshot.getMatchString()
+        
+        // Check if this pattern already exists and detect ratio changes
+        if patternMap.contains(matchstring) and showRatioChangeMarkers
+            patternInfo = patternMap.get(matchstring)
+            currentMin = patternInfo.ratios.min()
+            currentMax = patternInfo.ratios.max()
+            currentMedian = patternInfo.ratios.median()
+            
+            // Check if this is the first time we're tracking this pattern
+            if not na(prevMinRatio) and not na(prevMaxRatio) and not na(prevMedianRatio)
+                // Detect if new ratio values have changed (new min/max/median established)
+                if currentMin < prevMinRatio or currentMax > prevMaxRatio or math.abs(currentMedian - prevMedianRatio) > 0.0001
+                    markerText = ""
+                    if currentMin < prevMinRatio
+                        markerText := markerText + "↓MIN "
+                    if currentMax > prevMaxRatio
+                        markerText := markerText + "↑MAX "
+                    if math.abs(currentMedian - prevMedianRatio) > 0.0001
+                        markerText := markerText + "~MED"
+                    
+                    ratioChangeMarkers.push(label.new(bar_index, low, markerText, color = color.new(color.blue, 0), textcolor = color.white, style = label.style_label_up, size = markerSizeValue, tooltip = "Ratio Change: " + markerText + " at " + str.format_time(time, "yyyy-MM-dd hh:mm a", "America/New_York") + " ET"))
+            
+            // Store current values for next comparison
+            prevMinRatio := currentMin
+            prevMaxRatio := currentMax
+            prevMedianRatio := currentMedian
+        
+        patternMap.update(snapshot)
+        lastPatternBar := lastConfirmedPivot.point.index
+
+        // Store completed pattern for single pivot selection
+        storedPattern = StoredPattern.new(snapshot.copy())
+        completedPatterns.unshift(storedPattern)
+        
+        // Limit stored patterns to prevent memory issues
+        if completedPatterns.size() > 100
+            completedPatterns.pop()
+
+        // Check if we should draw this pattern (only in normal mode, not in single pivot mode)
+        if not enableSinglePivot
+            currentSnapshot = zigzag.zigzagPivots.copy()
+            if currentSnapshot.size() > 0
+                currentSnapshot.pop()
+            matchstring = currentSnapshot.getMatchString()
+            if patternMap.contains(matchstring)
+                patternInfo = patternMap.get(matchstring)
+                // slot=0 => confirmed drawing
+                currentSnapshot.draw(patternInfo, 1, false, 0)
+
+    // Handle latest pattern (only in normal mode, not in single pivot mode)
+    // When Update Projection Every Bar is ON, this gets redrawn outside the newPivot event.
+    if not enableSinglePivot and not updateProjectionEveryBar
+        if zigzag.zigzagPivots.size() >= 4
+            latestSnapshot = zigzag.zigzagPivots.copy()
+            latestSnapshot.pop()
+            latestSnapshot.pop()
+            latestMatch = latestSnapshot.getMatchString(0)
+            if patternMap.contains(latestMatch)
+                patternInfo = patternMap.get(latestMatch)
+                // slot=1 => projection drawing
+                latestSnapshot.draw(patternInfo, 0, false, 1)
+
+
+// Per-bar redraw of the latest UNCONFIRMED / projection pattern.
+// This is the key change: it updates every candle even when no new extremes / pivots occur.
+if not enableSinglePivot and updateProjectionEveryBar
+    if zigzag.zigzagPivots.size() >= 4
+        latestSnapshot = zigzag.zigzagPivots.copy()
+        latestSnapshot.pop()
+        latestSnapshot.pop()
+        latestMatch = latestSnapshot.getMatchString(0)
+        if patternMap.contains(latestMatch)
+            patternInfo = patternMap.get(latestMatch)
+            // slot=1 => projection drawing
+            latestSnapshot.draw(patternInfo, 0, true, 1)
+
+
+// Single Pivot Mode: Draw projections for the selected historical pivot
+if enableSinglePivot and completedPatterns.size() >= selectedPivotIndex
+    selectedStoredPattern = completedPatterns.get(selectedPivotIndex - 1)
+    selectedPattern = selectedStoredPattern.pivots
+    selectedMatchString = selectedPattern.getMatchString()
+    if patternMap.contains(selectedMatchString)
+        selectedPatternInfo = patternMap.get(selectedMatchString)
+        
+        // Draw both the confirmation pattern and the projection
+        selectedPattern.draw(selectedPatternInfo, 1, false, 0)
+        
+        // Also ensure we draw the latest pattern projection for this pivot if it exists
+        // This ensures both confirmation and projection boxes are visible
+        latestSelectedSnapshot = selectedPattern.copy()
+        if latestSelectedSnapshot.size() > 0
+            latestSelectedSnapshot.pop()
+        latestSelectedMatch = latestSelectedSnapshot.getMatchString(0)
+        if patternMap.contains(latestSelectedMatch)
+            latestSelectedPatternInfo = patternMap.get(latestSelectedMatch)
+            latestSelectedSnapshot.draw(latestSelectedPatternInfo, 0, false, 1)
+        
+        // Add optional informational label showing which pivot is selected (only if enabled)
+        if showPivotInfoLabel and selectedPattern.size() >= 2
+            lastPivotPoint = selectedPattern.get(0).point
+            // FORMAT TIME: show pivot time in America/New_York with AM/PM and ET suffix
+            infoText = "SELECTED PIVOT #" + str.tostring(selectedPivotIndex) + "\nTime: " + str.format_time(lastPivotPoint.time, "yyyy-MM-dd hh:mm a", "America/New_York") + " ET"
+            infoLabel = label.new(x = lastPivotPoint.index, y = lastPivotPoint.price, text = infoText, color = color.new(color.blue, 85), textcolor = color.white, style = label.style_label_up, size = size.small)
+
+// Add zigzag labels for the current live pattern (including the most recent leg)
+// In single pivot mode, only show labels for the selected pivot
+if showZigzagMetrics and (not enableSinglePivot or (enableSinglePivot and completedPatterns.size() >= selectedPivotIndex))
+    // Clear all existing zigzag labels first to prevent duplicates
+    if allZigzagLabels.size() > 0
+        for lbl in allZigzagLabels
+            lbl.delete()
+        allZigzagLabels.clear()
+    
+    labelCount = 0
+    currentPivots = array.new<zg.Pivot>()
+    
+    // Determine which pivots to use for labeling
+    if enableSinglePivot and completedPatterns.size() >= selectedPivotIndex
+        // Use the selected historical pivot pattern
+        selectedStoredPattern = completedPatterns.get(selectedPivotIndex - 1)
+        currentPivots := selectedStoredPattern.pivots
+    else if not enableSinglePivot and zigzag.zigzagPivots.size() >= 2
+        // Use the current live pattern
+        currentPivots := zigzag.zigzagPivots.copy()
+    
+    // Add labels for the zigzag legs (colored by pivot direction)
+    if currentPivots.size() >= 2
+        for i = 0 to math.min(currentPivots.size() - 2, maxZigzagLabels - 1) by 1
+            if labelCount >= maxZigzagLabels
+                break
+            
+            point1 = currentPivots.get(i).point
+            point2 = currentPivots.get(i + 1).point
+            
+            // Determine if this is an upward or downward move for coloring
+            isUpwardMove = point2.price > point1.price
+            
+            // Calculate height in points (price difference) with full precision
+            heightPoints = math.abs(point2.price - point1.price)
+            
+            // Calculate width in bars - INCLUDING the starting candle
+            widthBars = math.abs(point2.index - point1.index) + 1
+            
+            // Base position at midpoint of the leg
+            midBar = int((point1.index + point2.index) / 2)
+            midPrice = (point1.price + point2.price) / 2
+            
+            // Calculate dynamic distance based on current price range and user multiplier
+            priceDistance = atr_value * zigzagLabelDistance
+            barDistance = int(10 * zigzagLabelDistance)  // Increased base distance to 10 bars
+            
+            // Determine label position and style based on user selection
+            labelBar = midBar
+            labelPrice = midPrice
+            
+            switch zigzagLabelPosition
+                'Above' =>
+                    labelPrice := midPrice + priceDistance
+                'Below' =>
+                    labelPrice := midPrice - priceDistance
+                'Left' =>
+                    labelBar := midBar - barDistance
+                'Right' =>
+                    labelBar := midBar + barDistance
+                'Auto' =>
+                    // Smart auto positioning based on zigzag direction
+                    if isUpwardMove
+                        labelPrice := midPrice + priceDistance
+                    else
+                        labelPrice := midPrice - priceDistance
+            
+            // Create label text with full precision, proper zero formatting, and ratios
+            heightFormatted = str.tostring(heightPoints, format.mintick)
+            
+            // Calculate height/width and width/height ratios
+            hwRatio = widthBars > 0 ? heightPoints / widthBars : 0
+            whRatio = heightPoints > 0 ? widthBars / heightPoints : 0
+            hwRatioFormatted = str.tostring(hwRatio, format.mintick)
+            whRatioFormatted = str.tostring(whRatio, format.mintick)
+            
+            labelText = "H:" + heightFormatted + "\nW:" + str.tostring(widthBars)
+            labelText := labelText + "\nW/H:" + whRatioFormatted + " H/W:" + hwRatioFormatted
+            
+            // Create and add label with color based on pivot direction
+            zigzagLabel = dr.Label.new()
+            zigzagLabel.lblText := labelText
+            zigzagLabel.point := chart.point.from_index(labelBar, labelPrice)
+            zigzagLabel.properties := isUpwardMove ? zigzagBullishLblProperties : zigzagBearishLblProperties
+            zigzagLabel.draw()
+            
+            // Add to global array
+            allZigzagLabels.push(zigzagLabel)
+            
+            labelCount += 1
+        
+        // Add pivot-to-pivot distance labels (low-to-low or high-to-high)
+        if currentPivots.size() >= 3
+            for i = 0 to currentPivots.size() - 3 by 1
+                if labelCount >= maxZigzagLabels
+                    break
+                
+                pivot1 = currentPivots.get(i)
+                pivot3 = currentPivots.get(i + 2) // Skip one pivot to get same type (low-to-low or high-to-high)
+                
+                // Check if both pivots are the same type (both highs or both lows)
+                if pivot1.dir == pivot3.dir
+                    point1 = pivot1.point
+                    point3 = pivot3.point
+                    
+                    // Calculate distance metrics
+                    distanceHeight = math.abs(point3.price - point1.price)
+                    distanceWidth = math.abs(point3.index - point1.index) + 1
+                    
+                    // Calculate ratios
+                    distanceHWRatio = distanceWidth > 0 ? distanceHeight / distanceWidth : 0
+                    distanceWHRatio = distanceHeight > 0 ? distanceWidth / distanceHeight : 0
+                    distanceHWFormatted = str.tostring(distanceHWRatio, format.mintick)
+                    distanceWHFormatted = str.tostring(distanceWHRatio, format.mintick)
+                    
+                    // Position label between the two same-type pivots
+                    distanceMidBar = int((point1.index + point3.index) / 2)
+                    distanceMidPrice = (point1.price + point3.price) / 2
+                    
+                    // Offset label position to avoid overlap with zigzag labels
+                    offsetDistance = atr_value * zigzagLabelDistance * 2 // Double distance for pivot distance labels
+                    offsetBars = int(20 * zigzagLabelDistance) // Larger bar offset
+                    
+                    distanceLabelBar = distanceMidBar
+                    distanceLabelPrice = distanceMidPrice
+                    
+                    // Determine pivot type for label text
+                    pivotTypeText = pivot1.dir > 0 ? "H-H" : "L-L"
+                    
+                    switch zigzagLabelPosition
+                        'Above' =>
+                            distanceLabelPrice := distanceMidPrice + offsetDistance
+                        'Below' =>
+                            distanceLabelPrice := distanceMidPrice - offsetDistance
+                        'Left' =>
+                            distanceLabelBar := distanceMidBar - offsetBars
+                        'Right' =>
+                            distanceLabelBar := distanceMidBar + offsetBars
+                        'Auto' =>
+                            // Position opposite to the midpoint direction
+                            if pivot1.dir > 0 // High to High
+                                distanceLabelPrice := distanceMidPrice - offsetDistance
+                            else // Low to Low
+                                distanceLabelPrice := distanceMidPrice + offsetDistance
+                    
+                    // Create distance label text
+                    distanceHeightFormatted = str.tostring(distanceHeight, format.mintick)
+                    distanceLabelText = pivotTypeText + " H:" + distanceHeightFormatted + "\nW:" + str.tostring(distanceWidth)
+                    distanceLabelText := distanceLabelText + "\nW/H:" + distanceWHFormatted + " H/W:" + distanceHWFormatted
+                    
+                    // Create and add pivot distance label
+                    distanceLabel = dr.Label.new()
+                    distanceLabel.lblText := distanceLabelText
+                    distanceLabel.point := chart.point.from_index(distanceLabelBar, distanceLabelPrice)
+                    distanceLabel.properties := pivotDistanceLblProperties
+                    distanceLabel.draw()
+                    
+                    // Add to global array
+                    allZigzagLabels.push(distanceLabel)
+                    
+                    labelCount += 1
+
+// ===== FORWARD ZIGZAG DISPLAY (when offset > 0) =====
+// Draw zigzag legs from offset position to current bar
+if realtimeOffset > 0 and showForwardZigzag and forwardZigzag.zigzagPivots.size() >= 2
+    // Clear previous forward zigzag drawings
+    if forwardZigzagLines.size() > 0
+        for ln in forwardZigzagLines
+            ln.delete()
+        forwardZigzagLines.clear()
+    
+    if forwardConfirmationFlags.size() > 0
+        for lbl in forwardConfirmationFlags
+            label.delete(lbl)
+        forwardConfirmationFlags.clear()
+    
+    if forwardConfirmationNumbers.size() > 0
+        for lbl in forwardConfirmationNumbers
+            label.delete(lbl)
+        forwardConfirmationNumbers.clear()
+    
+    if forwardConfirmationDottedLines.size() > 0
+        for ln in forwardConfirmationDottedLines
+            ln.delete()
+        forwardConfirmationDottedLines.clear()
+    
+    // Find pivots that fall between offset position and current bar
+    offsetBar = bar_index - realtimeOffset
+    
+    // Draw forward zigzag legs (same style as main zigzag)
+    for i = 0 to forwardZigzag.zigzagPivots.size() - 2
+        pivot1 = forwardZigzag.zigzagPivots.get(i)
+        pivot2 = forwardZigzag.zigzagPivots.get(i + 1)
+        
+        // Only draw legs where BOTH pivots are after the offset position
+        if pivot1.point.index >= offsetBar and pivot2.point.index >= offsetBar
+            currentDir = pivot1.dir
+            forwardLine = pivot1.point.createLine(pivot2.point, currentDir < 0 ? bullishPatternProperties : bearishPatternProperties)
+            forwardLine.draw()
+            forwardZigzagLines.push(forwardLine)
+    
+    // Add confirmation flags for forward zigzag if enabled
+    if showForwardConfirmationFlags and showConfirmationFlag
+        // Track which pivots we've already flagged to avoid duplicates
+        flaggedBars = array.new<int>()
+        
+        // Iterate through forward zigzag pivots
+        for i = 1 to forwardZigzag.zigzagPivots.size() - 1
+            confirmedPivot = forwardZigzag.zigzagPivots.get(i)
+            confirmedBar = confirmedPivot.point.index
+            
+            // Only flag pivots that are after offset position and not already flagged
+            if confirmedBar >= offsetBar and not flaggedBars.includes(confirmedBar)
+                flaggedBars.push(confirmedBar)
+                
+                // Get previous pivot to determine direction
+                if i < forwardZigzag.zigzagPivots.size() - 1
+                    previousPivot = forwardZigzag.zigzagPivots.get(i + 1)
+                    
+                    isBullishPivot = confirmedPivot.dir < 0
+                    
+                    // Calculate flag position
+                    flagOffset = atr_value * flagDistance
+                    candleAnchorPrice = isBullishPivot ? low[bar_index - confirmedBar] : high[bar_index - confirmedBar]
+                    flagY = isBullishPivot ? candleAnchorPrice + flagOffset : candleAnchorPrice - flagOffset
+                    
+                    // Calculate connector line endpoint
+                    linePercentage = connectorLineLength / 100.0
+                    connectorEndY = candleAnchorPrice + (flagY - candleAnchorPrice) * linePercentage
+                    
+                    // Draw dotted connector line
+                    anchorPt = chart.point.from_index(confirmedBar, candleAnchorPrice)
+                    connectorPt = chart.point.from_index(confirmedBar, connectorEndY)
+                    dottedLine = anchorPt.createLine(connectorPt, isBullishPivot ? confirmationBullishConnectorProps : confirmationBearishConnectorProps)
+                    dottedLine.draw()
+                    forwardConfirmationDottedLines.push(dottedLine)
+                    
+                    // Draw flag emoji (if not flagOnly mode)
+                    if not flagOnly
+                        flagLabel = label.new(
+                             x = confirmedBar, 
+                             y = flagY, 
+                             text = "🚩",
+                             color = color.new(color.white, 100), 
+                             textcolor = isBullishPivot ? color.green : color.red, 
+                             style = label.style_none, 
+                             size = size.normal, 
+                             tooltip = "Forward Pivot\nBar: " + str.tostring(confirmedBar) + "\nPrice: " + str.tostring(confirmedPivot.point.price, format.mintick)
+                             )
+                        forwardConfirmationFlags.push(flagLabel)
+                    
+                    // Draw zigzag length number (if enabled)
+                    if showZigzagLengthNumber and not flagOnly
+                        sizeMultiplier = switch zigzagLengthNumberSize
+                            'Tiny' => 0.4
+                            'Small' => 0.6
+                            'Normal' => 0.8
+                            'Large' => 1.2
+                            => 0.6
+                        
+                        numberOffset = atr_value * sizeMultiplier
+                        numberY = isBullishPivot ? flagY + numberOffset : flagY - numberOffset
+                        
+                        lengthNumberLabel = label.new(
+                             x = confirmedBar, 
+                             y = numberY, 
+                             text = str.tostring(zigzagLength), 
+                             color = color.new(color.white, 100), 
+                             textcolor = isBullishPivot ? color.green : color.red, 
+                             style = label.style_none, 
+                             size = zigzagLengthNumberSizeValue, 
+                             tooltip = "Zigzag Length: " + str.tostring(zigzagLength)
+                             )
+                        forwardConfirmationNumbers.push(lengthNumberLabel)
+                    
+                    // Show ONLY number if flagOnly mode is enabled
+                    if showZigzagLengthNumber and flagOnly
+                        lengthNumberLabel = label.new(
+                             x = confirmedBar, 
+                             y = flagY, 
+                             text = str.tostring(zigzagLength), 
+                             color = color.new(color.white, 100), 
+                             textcolor = isBullishPivot ? color.green : color.red, 
+                             style = label.style_none, 
+                             size = zigzagLengthNumberSizeValue, 
+                             tooltip = "Zigzag Length: " + str.tostring(zigzagLength)
+                             )
+                        forwardConfirmationNumbers.push(lengthNumberLabel)
+// ===== END FORWARD ZIGZAG DISPLAY =====
+
+// ===== EARLY PIVOT PREVIEW (Offset=0) =====
+// This is an *early heads-up* only. It does not affect the real ZigZag confirmations.
+if realtimeOffset > 0 and showEarlyPivotPreview and forwardZigzag.flags.newPivot and forwardZigzag.zigzagPivots.size() == depth
+    earlyPivot = forwardZigzag.zigzagPivots.get(1)
+    earlyIsBullish = earlyPivot.dir < 0
+    earlyYBase = earlyIsBullish ? low : high
+    earlyY = earlyIsBullish ? earlyYBase + atr_value * flagDistance : earlyYBase - atr_value * flagDistance
+    earlyTip = "⚡"
+    earlyTooltip = "Early Pivot Preview (Offset=0)\nSignal Bar: " + str.tostring(bar_index) + "\nPivot Bar: " + str.tostring(earlyPivot.point.index) + "\nPivot Price: " + str.tostring(earlyPivot.point.price, format.mintick)
+    earlyLbl = label.new(x = bar_index, y = earlyY, text = earlyTip, color = color.new(color.white, 100), textcolor = earlyIsBullish ? color.lime : color.red, style = label.style_none, size = size.normal, tooltip = earlyTooltip)
+    earlyPivotPreviewSignals.push(earlyLbl)
+    // Keep the list bounded to avoid label limits.
+    if earlyPivotPreviewSignals.size() > 100
+        oldLbl = earlyPivotPreviewSignals.shift()
+        label.delete(oldLbl)
+
+// ===== END EARLY PIVOT PREVIEW =====
+
+// AI BACKTESTING: Show current position marker
+if showCurrentPosition and not barstate.isrealtime
+    // Delete previous position markers
+    if not na(currentPositionLine)
+        line.delete(currentPositionLine)
+    if not na(currentPositionLabel)
+        label.delete(currentPositionLabel)
+    
+    // Create vertical line marker at current bar
+    if currentPositionStyle == 'Vertical Line' or currentPositionStyle == 'Both'
+        currentPositionLine := line.new(x1 = bar_index, y1 = low - (high - low) * 0.1, x2 = bar_index, y2 = high + (high - low) * 0.1, color = currentPositionColor, width = 3, style = line.style_solid)
