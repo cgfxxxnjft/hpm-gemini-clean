@@ -1,0 +1,42 @@
+{
+  "chart1": {
+    "path": "zz13_box_lab/charts/chart1_tv_parity_4_edges.png",
+    "up_leg_row": 3171,
+    "up_leg_dt_ny": "2026-11-29 09:30 PM EST",
+    "dn_leg_row": 2654,
+    "dn_leg_dt_ny": "2026-11-13 01:30 AM EST"
+  },
+  "chart2": {
+    "path": "zz13_box_lab/charts/chart2_pair_patterns_13_5_vs_6.png",
+    "panels": {
+      "(A) ONLY Left Wall Shared (0-Candle Gap on Left)": {
+        "row_idx": 2034,
+        "dt_ny": "2026-10-27 02:30 AM EDT",
+        "leg_id": 180
+      },
+      "(B) Locked Near Corner (Exact Left Wall + Exact Near Price)": {
+        "row_idx": 1306,
+        "dt_ny": "2026-10-05 10:00 PM EDT",
+        "leg_id": 112
+      },
+      "(C) All 4 Sides Identical (100% Exact Box Overlap)": {
+        "row_idx": 1563,
+        "dt_ny": "2026-10-13 07:00 AM EDT",
+        "leg_id": 137
+      },
+      "(D) Completely Inside (0 Sides Touching)": {
+        "row_idx": 2510,
+        "dt_ny": "2026-11-10 01:00 AM EST",
+        "leg_id": 213
+      }
+    }
+  },
+  "chart3": {
+    "path": "zz13_box_lab/charts/chart3_mid_swing_connect_disconnect.png",
+    "leg_id": 87,
+    "before_row": 952,
+    "before_dt_ny": "2026-09-24 11:30 AM EDT",
+    "after_row": 953,
+    "after_dt_ny": "2026-09-24 12:00 PM EDT"
+  }
+}

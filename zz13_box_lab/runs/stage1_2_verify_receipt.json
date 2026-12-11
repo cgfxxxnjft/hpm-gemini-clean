@@ -1,0 +1,52 @@
+{
+  "script": "zz13_box_lab/verify_stage1_2_gate.py",
+  "elapsed_sec": 9.24,
+  "all_gates_passed": true,
+  "checks": {
+    "gate1_zero_banned_cols": {
+      "passed": true,
+      "banned_found": 0,
+      "total_cols_checked": 618
+    },
+    "gate2_8cut_future_scramble": {
+      "passed": true,
+      "cuts_tested": [
+        50,
+        250,
+        600,
+        1100,
+        1650,
+        2200,
+        2750,
+        3100
+      ],
+      "live_cols_checked": 547,
+      "max_abs_diff": 0.0,
+      "str_mismatches": 0
+    },
+    "gate3_pivot_reconstruction": {
+      "passed": true,
+      "rows_checked": 3306,
+      "mismatches": 0
+    },
+    "gate4_sum_to_3321_and_nesting": {
+      "passed": true,
+      "pair_tables_checked": 30,
+      "pvc_tables_checked": 25,
+      "nested_violations": 0
+    },
+    "gate5_zero_inf_and_degenerate_boxes": {
+      "passed": true,
+      "inf_count": 0,
+      "zero_box_errors": 0
+    },
+    "gate6_png_charts": {
+      "passed": true,
+      "charts": {
+        "zz13_box_lab/charts/chart1_tv_parity_4_edges.png": 288818,
+        "zz13_box_lab/charts/chart2_pair_patterns_13_5_vs_6.png": 479608,
+        "zz13_box_lab/charts/chart3_mid_swing_connect_disconnect.png": 238480
+      }
+    }
+  }
+}

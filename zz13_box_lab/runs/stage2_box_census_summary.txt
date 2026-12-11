@@ -1,0 +1,57 @@
+STAGE 2 EXHAUSTIVE BOX CENSUS (13-5..13-9 ONLY) | 3321 bars | 287 legs
+Nested violations by family: {'P_ORIG': 0, 'C_STAT': 0, 'P_EBAR': 0}
+
+=== P_ORIG: 206 distinct 5-box states | active hist: {'1': 33, '2': 449, '3': 1309, '4': 1005, '5': 525} ===
+  13-5_vs_13-6: active=3288 (1-inact=33, 2-inact=0) | masks_seen=8/16 | nested_viol=0 | top: 0000=1043, 0101=724, 1010=612
+  13-5_vs_13-7: active=2839 (1-inact=482, 2-inact=0) | masks_seen=7/16 | nested_viol=0 | top: 0000=2107, 0101=254, 1000=227
+  13-5_vs_13-8: active=1530 (1-inact=1791, 2-inact=0) | masks_seen=7/16 | nested_viol=0 | top: 0000=1279, 0101=118, 1000=75
+  13-5_vs_13-9: active=525 (1-inact=2796, 2-inact=0) | masks_seen=4/16 | nested_viol=0 | top: 0000=481, 0101=28, 1000=13
+  13-6_vs_13-7: active=2839 (1-inact=449, 2-inact=33) | masks_seen=9/16 | nested_viol=0 | top: 0000=1069, 0101=701, 1010=612
+  13-6_vs_13-8: active=1530 (1-inact=1758, 2-inact=33) | masks_seen=8/16 | nested_viol=0 | top: 0000=950, 0101=268, 1010=127
+  13-6_vs_13-9: active=525 (1-inact=2763, 2-inact=33) | masks_seen=7/16 | nested_viol=0 | top: 0000=391, 0101=77, 1010=36
+  13-7_vs_13-8: active=1530 (1-inact=1309, 2-inact=482) | masks_seen=9/16 | nested_viol=0 | top: 1111=487, 0101=456, 1010=240
+  13-7_vs_13-9: active=525 (1-inact=2314, 2-inact=482) | masks_seen=7/16 | nested_viol=0 | top: 0000=148, 0101=126, 1111=124
+  13-8_vs_13-9: active=525 (1-inact=1005, 2-inact=1791) | masks_seen=6/16 | nested_viol=0 | top: 1111=292, 1010=100, 0101=86
+
+=== C_STAT: 132 distinct 5-box states | active hist: {'1': 18, '2': 390, '3': 1308, '4': 1145, '5': 460} ===
+  13-5_vs_13-6: active=3303 (1-inact=18, 2-inact=0) | masks_seen=8/16 | nested_viol=0 | top: 0000=1049, 1010=714, 0101=543
+  13-5_vs_13-7: active=2913 (1-inact=408, 2-inact=0) | masks_seen=6/16 | nested_viol=0 | top: 0000=2034, 1000=327, 0101=287
+  13-5_vs_13-8: active=1605 (1-inact=1716, 2-inact=0) | masks_seen=5/16 | nested_viol=0 | top: 0000=1384, 0101=95, 1000=57
+  13-5_vs_13-9: active=460 (1-inact=2861, 2-inact=0) | masks_seen=5/16 | nested_viol=0 | top: 0000=437, 1010=13, 0101=8
+  13-6_vs_13-7: active=2913 (1-inact=390, 2-inact=18) | masks_seen=8/16 | nested_viol=0 | top: 0000=889, 0101=830, 1010=773
+  13-6_vs_13-8: active=1605 (1-inact=1698, 2-inact=18) | masks_seen=8/16 | nested_viol=0 | top: 0000=881, 0101=352, 1010=184
+  13-6_vs_13-9: active=460 (1-inact=2843, 2-inact=18) | masks_seen=8/16 | nested_viol=0 | top: 0000=290, 0101=87, 1010=57
+  13-7_vs_13-8: active=1605 (1-inact=1308, 2-inact=408) | masks_seen=8/16 | nested_viol=0 | top: 1111=533, 0101=495, 0000=218
+  13-7_vs_13-9: active=460 (1-inact=2453, 2-inact=408) | masks_seen=7/16 | nested_viol=0 | top: 0101=133, 0000=127, 1010=99
+  13-8_vs_13-9: active=460 (1-inact=1145, 2-inact=1716) | masks_seen=6/16 | nested_viol=0 | top: 1111=247, 0101=91, 1010=77
+
+=== P_EBAR: 223 distinct 5-box states | active hist: {'1': 33, '2': 449, '3': 1309, '4': 1005, '5': 525} ===
+  13-5_vs_13-6: active=3288 (1-inact=33, 2-inact=0) | masks_seen=9/16 | nested_viol=0 | top: 0000=1149, 0101=815, 1010=620
+  13-5_vs_13-7: active=2839 (1-inact=482, 2-inact=0) | masks_seen=7/16 | nested_viol=0 | top: 0000=2202, 0101=263, 1010=208
+  13-5_vs_13-8: active=1530 (1-inact=1791, 2-inact=0) | masks_seen=7/16 | nested_viol=0 | top: 0000=1320, 0101=118, 1010=45
+  13-5_vs_13-9: active=525 (1-inact=2796, 2-inact=0) | masks_seen=4/16 | nested_viol=0 | top: 0000=493, 0101=28, 1010=3
+  13-6_vs_13-7: active=2839 (1-inact=449, 2-inact=33) | masks_seen=9/16 | nested_viol=0 | top: 0000=1099, 0101=731, 1010=619
+  13-6_vs_13-8: active=1530 (1-inact=1758, 2-inact=33) | masks_seen=8/16 | nested_viol=0 | top: 0000=986, 0101=278, 1010=127
+  13-6_vs_13-9: active=525 (1-inact=2763, 2-inact=33) | masks_seen=7/16 | nested_viol=0 | top: 0000=402, 0101=77, 1010=36
+  13-7_vs_13-8: active=1530 (1-inact=1309, 2-inact=482) | masks_seen=9/16 | nested_viol=0 | top: 1111=487, 0101=468, 1010=245
+  13-7_vs_13-9: active=525 (1-inact=2314, 2-inact=482) | masks_seen=8/16 | nested_viol=0 | top: 0000=150, 0101=126, 1111=124
+  13-8_vs_13-9: active=525 (1-inact=1005, 2-inact=1791) | masks_seen=5/16 | nested_viol=0 | top: 1111=292, 1010=111, 0101=89
+
+=== SAME-SETTING PROJECTION (P_ORIG) vs CONFIRMED (C_STAT) ===
+  13-5: active=3321 | Disjoint=1284, Touch=84, Overlap=1953, P_in_C=0, C_in_P=0, Exact=0
+  13-6: active=3270 | Disjoint=2358, Touch=41, Overlap=871, P_in_C=0, C_in_P=0, Exact=0
+  13-7: active=2564 | Disjoint=2318, Touch=36, Overlap=181, P_in_C=27, C_in_P=2, Exact=0
+  13-8: active=957 | Disjoint=922, Touch=1, Overlap=24, P_in_C=10, C_in_P=0, Exact=0
+  13-9: active=149 | Disjoint=149, Touch=0, Overlap=0, P_in_C=0, C_in_P=0, Exact=0
+
+=== MID-SWING TRANSITIONS (P_ORIG) ===
+  13-5_vs_13-6: CONN=36, DISC=42, UP=40, DOWN=33, SWAP=9, APP=1, VAN=2
+  13-5_vs_13-7: CONN=31, DISC=43, UP=0, DOWN=10, SWAP=2, APP=14, VAN=11
+  13-5_vs_13-8: CONN=11, DISC=16, UP=0, DOWN=3, SWAP=1, APP=29, VAN=18
+  13-5_vs_13-9: CONN=1, DISC=0, UP=0, DOWN=0, SWAP=0, APP=17, VAN=14
+  13-6_vs_13-7: CONN=23, DISC=38, UP=9, DOWN=25, SWAP=15, APP=14, VAN=11
+  13-6_vs_13-8: CONN=13, DISC=16, UP=1, DOWN=2, SWAP=2, APP=29, VAN=18
+  13-6_vs_13-9: CONN=2, DISC=0, UP=0, DOWN=0, SWAP=0, APP=17, VAN=14
+  13-7_vs_13-8: CONN=9, DISC=10, UP=11, DOWN=16, SWAP=1, APP=29, VAN=18
+  13-7_vs_13-9: CONN=4, DISC=5, UP=1, DOWN=1, SWAP=0, APP=17, VAN=14
+  13-8_vs_13-9: CONN=0, DISC=0, UP=1, DOWN=1, SWAP=0, APP=17, VAN=14
