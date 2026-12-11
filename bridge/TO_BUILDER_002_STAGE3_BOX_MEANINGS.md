@@ -56,8 +56,14 @@ Computes the complete **Before + Middle + After** real market story for every re
        - **Timing & Pips Saved:** median candles earlier than Zigzag 13 confirmation, median exact CADCHF pips saved vs. waiting for confirmation, remaining profit room (pips) vs. stop distance back to `Bar 0` (pips),
        - **Honest Label:** Automatically tag each standalone pattern as `STRONG_SIGNAL` (beats 95% of 100 leg-block shuffles + `>= 15` legs), `MILD_LEAN`, `50_50_ALONE`, or `SMALL_SAMPLE (< 15 legs)`,
        - Save **>= 2 WIN** and **>= 2 LOSS** exact Florida Dates & Times (`America/New_York`)!
-2. **Part B — Multi-Box Stacks (`3`, `4`, and `5` Boxes Locked Simultaneously on `P_ORIG`):**
-   - Full Before + After meaning for `3+` and `4+` boxes sharing Left Wall, Right Wall, Locked Near Corner, Locked Far Corner, and All 4 Sides (separating Range-Box stacks from Point-Box stacks!), plus `1..5` active box count comparison (e.g., what does it mean when `13-8` or `13-9` is ACTIVE vs. INACTIVE?).
+2. **Part B — Same-Wall Stacks AND Mixed Opposite-Wall Multi-Box Chains (`3`, `4`, and `5` Boxes on `P_ORIG`):**
+   - **Same-Wall Stacks:** Full Before + After meaning for `3+` and `4+` boxes sharing Left Wall, Right Wall, Locked Near Corner, Locked Far Corner, and All 4 Sides (separating Range-Box stacks from Point-Box stacks!), plus `1..5` active box count comparison (`13-8`/`13-9` ACTIVE vs. INACTIVE).
+   - **Mixed Multi-Box Chains (User's Key Insight!):** Explicitly classify and measure **opposite-wall & mixed chains** across `13-5`, `13-6`, `13-7` (and `13-8`/`13-9`), such as:
+     - `5-6` Locked Left/Near (`1000`/`1010`) + `6-7` Locked Right/Far (`0100`/`0101`),
+     - `5-6` Locked Right/Far (`0100`/`0101`) + `6-7` Locked Left/Near (`1000`/`1010`),
+     - `5-6` Floating (`0000`) + `6-7` Locked (Left/Near/Right/Far),
+     - `5-6` Locked + `6-7` Floating (`0000`),
+     - PLUS every distinct full multi-box chain from Stage 2's `206` layouts occurring on `>= 8` completed legs!
 3. **Part C — Projection Box vs. Confirmed Box (`P_ORIG` vs. `C_STAT`):**
    - Full Before + After meaning for `13-5 P vs 13-5 C`, `13-6 P vs 13-6 C`, `13-7 P vs 13-7 C`: compare **`Disjoint (Completely Apart)`** vs. **`Boundary Touch`** vs. **`Partial Overlap`** vs. **`P Inside C`**! Does an overlapping Confirmed Box mean sideways chop / trap, or a stronger reversal zone?
 4. **Part D — Mid-Swing Dynamic Changes (`t-1 → t` Within the EXACT Same Zigzag 13 Leg!):**
@@ -68,11 +74,18 @@ Computes the complete **Before + Middle + After** real market story for every re
      - **Ratio Flipped Mid-Swing** vs. **Stayed Locked Without Flipping**,
      - **Box Appeared (`13-7`/`13-8`/`13-9`) Mid-Swing** vs. **Box Vanished Mid-Swing**!
    - Measure exact Reversal vs. Continuation counts, next 1/3/5/10-candle moves, candles earlier, CADCHF pips saved, AND exact WIN + LOSS Florida dates!
+5. **Part E — BACKWARD DISCOVERY (`Market Regime / Pivot Type → What Box Patterns & Mixed Chains Were There?` — Paired With Strict Forward Verification!):**
+   - Group all `286` completed swings (and causal live bars) cleanly into plain-English market regimes & pivot shapes:
+     1. **True Early Turns (`Bar 0` held as final pivot)** vs. **Fake Mid-Leg Pullbacks (`Bar 0` broken by further extreme)**,
+     2. **Big Runaway Trend Legs (top 33% swing height)** vs. **Tight Sideways Chop Legs (bottom 33% swing height)**,
+     3. **Sharp Fast V-Turns (next confirmation in `<= 4` candles from `Bar 0`)** vs. **Slow Dragging Turns (`>= 10` candles)**,
+     4. **Breakout Legs (`HH`/`LL` breaking prior pivot)** vs. **Inside / Counter-Swing Legs (`LH`/`HL`)**!
+   - For EVERY market bucket, rank which exact 2-box patterns, mixed 3-to-5 box chains, P-vs-C overlaps, and mid-swing switches appear **most enriched** inside that bucket vs. the opposite bucket — AND **immediately print the matching strict FORWARD live win rate alongside every Backward hit** so any Backward-only false-alarm illusion is exposed immediately!
 
 ---
 
 ### Script 2 — `zz13_box_lab/stage3b_50_50_clue_autopsy.py`
-When a box pattern (like `13-5 vs 13-6 ONLY Left Wall`, `Locked Near Corner`, `Locked Far Corner`, `All 4 Sides`, `Completely Inside`, `P vs C Overlap`, or `Mid-Swing Disconnect`) is near 50/50 alone, find **WHAT EXTRA VISUAL CLUE** cleanly splits Wins from Losses (saving to `zz13_box_lab/runs/stage3b_autopsy.json`):
+When a box pattern (like `13-5 vs 13-6 ONLY Left Wall`, `Locked Near Corner`, `Locked Far Corner`, `All 4 Sides`, `Completely Inside`, `Mixed 3-Box Chain`, `P vs C Overlap`, or `Mid-Swing Disconnect`) is near 50/50 alone, find **WHAT EXTRA VISUAL CLUE** cleanly splits Wins from Losses (saving to `zz13_box_lab/runs/stage3b_autopsy.json`):
 
 1. **Strictly Causal Extra Clues Tested (ZERO `FUT_*`, ZERO `B_*`, ZERO `Volume`, ZERO `A2..A4`, ZERO Arrows):**
    - **Candle Anatomy & Box-Wall Interaction:** Candle closing past `13-5` or `13-6` Near Price wall (both same-color AND opposite-color!), body size in normal candles, wick rejection, where candle sits relative to `[left_bar, right_bar]` time walls (before Left wall / inside box time / past Right wall).
@@ -83,23 +96,29 @@ When a box pattern (like `13-5 vs 13-6 ONLY Left Wall`, `Locked Near Corner`, `L
 2. **Two-Step Discovery With Exact Luck-Test Parity:**
    - **Step 1 (Detective Spotlight):** Run a shallow `LightGBM` + feature-importance / clue-credit screen (cross-validated strictly by chronological leg blocks!) strictly as a detective spotlight to identify which extra clues carry genuine signal.
    - **Step 2 (Human-Readable 1-Clue & 2-Clue Visual Split Search + `100×` Intact Leg-Block Re-Fitted Shuffle Parity):**
-     - Search clean human-readable 1-clue and 2-clue splits on top of each core box pattern (requiring `>= 15` unique legs AND delete-one-piece check so a 2-clue rule genuinely beats each single clue alone!).
+     - Search clean human-readable 1-clue and 2-clue splits on top of each core box pattern & top Backward-discovered chain (requiring `>= 15` unique legs AND delete-one-piece check so a 2-clue rule genuinely beats each single clue alone!).
      - Run **`100×` intact leg-block re-fitted shuffles** in parallel (`joblib`) using the **EXACT same search config (`assert REAL_CFG == SHUF_CFG`)**!
      - Report exact Wins/Losses, candles earlier, exact CADCHF pips saved, remaining profit room vs. stop distance back to `Bar 0`, chronological 1st-half vs. 2nd-half consistency (`Aug–Oct` vs. `Oct–Dec`), and **>= 2 WIN + >= 2 LOSS exact Florida Dates & Times**!
 
 ---
 
 ### Script 3 — `zz13_box_lab/stage3c_render_meaning_charts.py`
-Render **4 crisp dark TradingView-style PNG charts** under `zz13_box_lab/charts/` (ZERO workspace HTMLs; visually inspect EVERY PNG via `view_file`!):
-- **Mandatory Visual Standard on ALL 4 Charts:**
-  - Side-by-side **REAL WIN (Left Panel)** vs. **REAL LOSS (Right Panel)** of the **EXACT SAME rule/pattern**!
-  - Draw the **colored Zigzag 13 legs**, the **exact `Projection Box(es)` and `Confirmed Box(es)`** that existed at Signal Bar `t`, a crisp vertical **`SIGNAL BAR`** line, a gold star **`Bar 0` marker**, AND the **next 10–15 future candles** to the right (lightly shaded `"AFTER SIGNAL"` zone with final Zigzag 13 confirmation marker) so the user can visually compare WHY the Win worked and WHY the Loss failed!
-  - Print exact **Florida Date & Time (`America/New_York`)**, plain-English step-by-step rule bullets (using ONLY `Projection Box` / `Confirmed Box` + exact settings `13-5..13-9`), real Win/Loss counts, candles earlier, and exact CADCHF pips saved right on the chart!
-- **The 4 Charts:**
-  1. `chart4_stage3_only_left_win_vs_loss.png` — Real WIN vs. Real LOSS for **`13-5` & `13-6` Sharing ONLY Left Side** (the user's concrete example!).
-  2. `chart5_stage3_mid_swing_switch_win_vs_loss.png` — Real WIN vs. Real LOSS for the strongest **Mid-Swing Box Connect / Disconnect** finding!
-  3. `chart6_stage3_top_box_pattern_win_vs_loss.png` — Real WIN vs. Real LOSS for the **#1 strongest Box-Only pattern** found in Stage 3A (pair, 3-to-5 stack, or Projection vs. Confirmed)!
-  4. `chart7_stage3_50_50_split_autopsy.png` — Real WIN vs. Real LOSS showing the **cleanest Extra-Clue Split** that survived the `100×` leg-block shuffle test!
+Render **5 crisp dark TradingView-style PNG charts** under `zz13_box_lab/charts/` (ZERO workspace HTMLs; visually inspect EVERY PNG via `view_file`!):
+- **Mandatory Visual Standard on ALL Charts:**
+  - Draw the **colored Zigzag 13 legs**, the **exact `Projection Box(es)` and `Confirmed Box(es)`** that existed at Signal Bar `t`, a crisp vertical **`SIGNAL BAR`** line, a gold star **`Bar 0` marker**, and exact **Florida Date & Time (`America/New_York`)** on every panel!
+  - On Charts 4–7 (the 4 Win vs. Loss Learning Meaning charts), show side-by-side **REAL WIN (Left Panel)** vs. **REAL LOSS (Right Panel)** of the **EXACT SAME rule/pattern**, including the **next 10–15 future candles** to the right (lightly shaded `"AFTER SIGNAL"` zone with final Zigzag 13 confirmation marker), plain-English step-by-step rule bullets (using ONLY `Projection Box` / `Confirmed Box` + exact settings `13-5..13-9`), real Win/Loss counts, candles earlier, and exact CADCHF pips saved printed right on the chart!
+- **The 5 Charts:**
+  1. `chart2b_missing_5_pair_patterns_and_mixed_chain.png` — **6-Panel Visual Dictionary Completing ALL 9/9 Pair Patterns + Mixed 3-Box Chain:**
+     - Panel (E): **ONLY Right Side Shared** (e.g. `13-6` vs `13-7` on `2026-09-03 10:30 AM EDT`),
+     - Panel (F): **Locked Far Corner** (Right + Far Price, e.g. `13-5` vs `13-6`),
+     - Panel (G): **Left + Right Shared Only** (Same Width, Different Prices, e.g. `13-5` vs `13-6`),
+     - Panel (H): **3 Sides Shared — Left + Right + Nearest Price** (e.g. `13-6` vs `13-7` or `13-5` vs `13-6`),
+     - Panel (I): **3 Sides Shared — Left + Right + Farthest Price** (e.g. `13-5` vs `13-6`),
+     - Panel (J): **Mixed 3-Box Opposite-Wall Chain** (`13-5` & `13-6` locked on Near Corner while `13-6` & `13-7` locked on opposite Far Corner, e.g. `2026-09-03 02:30 AM EDT` or `2026-08-31 08:30 AM EDT`)!
+  2. `chart4_stage3_only_left_win_vs_loss.png` — Real WIN vs. Real LOSS for **`13-5` & `13-6` Sharing ONLY Left Side** (the user's concrete example!).
+  3. `chart5_stage3_mid_swing_switch_win_vs_loss.png` — Real WIN vs. Real LOSS for the strongest **Mid-Swing Box Connect / Disconnect** finding!
+  4. `chart6_stage3_top_box_pattern_win_vs_loss.png` — Real WIN vs. Real LOSS for the **#1 strongest Box-Only pattern** found in Stage 3A (pair, mixed 3-box chain, same-wall stack, or Projection vs. Confirmed)!
+  5. `chart7_stage3_50_50_split_autopsy.png` — Real WIN vs. Real LOSS showing the **cleanest Extra-Clue Split** that survived the `100×` leg-block shuffle test!
 
 ---
 
@@ -110,7 +129,7 @@ Render **4 crisp dark TradingView-style PNG charts** under `zz13_box_lab/charts/
    - `assert REAL_CFG == SHUF_CFG` verified in code & receipt,
    - `0` `np.argsort` calls (AST/regex check on `stage3*.py`),
    - Last incomplete leg `#286` excluded (`NaN`) from all swing-outcome metrics,
-   - Every reported pattern/split includes BOTH Win & Loss Florida dates, candles earlier, and CADCHF pips saved,
-   - All 4 new PNG charts exist, non-empty, and visually verified!
+   - Every reported pattern/chain/split includes BOTH Win & Loss Florida dates, candles earlier, and CADCHF pips saved,
+   - All **5** new PNG charts (`chart2b`, `chart4`, `chart5`, `chart6`, `chart7`) exist, non-empty, and visually verified!
 2. Auto-generate **`bridge/TO_AUDITOR_002_BOX_MEANINGS.md`** strictly from `stage3a_meanings.json`, `stage3b_autopsy.json`, `stage3_charts_meta.json`, and `stage3_verify_receipt.json` (zero hand-typed numbers!), including `## BUILDER AUDIT & PUSHBACK`.
 3. `git pull --rebase origin main && git push origin main` (never commit `__pycache__/` or huge parquet caches).
