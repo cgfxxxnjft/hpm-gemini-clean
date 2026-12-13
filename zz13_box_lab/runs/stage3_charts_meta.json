@@ -1,0 +1,73 @@
+{
+  "chart2b": {
+    "path": "zz13_box_lab/charts/chart2b_missing_5_pair_patterns_and_mixed_chain.png",
+    "panels": {
+      "(E) ONLY Right Wall Shared (0100) \u2014 13-6 vs 13-7": {
+        "row_idx": 1638,
+        "dt_ny": "2026-10-14 08:30 PM EDT",
+        "leg_id": 145
+      },
+      "(F) Locked Far Corner (0101) \u2014 13-5 vs 13-6": {
+        "row_idx": 111,
+        "dt_ny": "2026-08-31 10:00 PM EDT",
+        "leg_id": 10
+      },
+      "(G) Left + Right Same Width Only (1100) \u2014 13-5 vs 13-6": {
+        "row_idx": 2096,
+        "dt_ny": "2026-10-28 09:30 AM EDT",
+        "leg_id": 185
+      },
+      "(H) 3 Walls: Left + Right + Near Price (1110) \u2014 13-5 vs 13-6": {
+        "row_idx": 2436,
+        "dt_ny": "2026-11-06 12:00 PM EST",
+        "leg_id": 207
+      },
+      "(I) 3 Walls: Left + Right + Far Price (1101) \u2014 13-5 vs 13-6": {
+        "row_idx": 708,
+        "dt_ny": "2026-09-17 09:00 AM EDT",
+        "leg_id": 67
+      },
+      "(J) Mixed 3-Box Opposite-Wall Chain (13-5, 13-6, 13-7)": {
+        "row_idx": 2827,
+        "dt_ny": "2026-11-18 04:00 PM EST",
+        "leg_id": 246
+      }
+    }
+  },
+  "chart4": {
+    "path": "zz13_box_lab/charts/chart4_stage3_only_left_win_vs_loss.png",
+    "win_row": 777,
+    "win_dt_ny": "2026-09-20 08:00 PM EDT",
+    "win_leg_id": 74,
+    "loss_row": 129,
+    "loss_dt_ny": "2026-09-01 07:00 AM EDT",
+    "loss_leg_id": 13
+  },
+  "chart5": {
+    "path": "zz13_box_lab/charts/chart5_stage3_mid_swing_switch_win_vs_loss.png",
+    "win_row": 1705,
+    "win_dt_ny": "2026-10-16 06:00 AM EDT",
+    "win_leg_id": 151,
+    "loss_row": 710,
+    "loss_dt_ny": "2026-09-17 10:00 AM EDT",
+    "loss_leg_id": 67
+  },
+  "chart6": {
+    "path": "zz13_box_lab/charts/chart6_stage3_top_box_pattern_win_vs_loss.png",
+    "win_row": 111,
+    "win_dt_ny": "2026-08-31 10:00 PM EDT",
+    "win_leg_id": 10,
+    "loss_row": 2502,
+    "loss_dt_ny": "2026-11-09 09:00 PM EST",
+    "loss_leg_id": 212
+  },
+  "chart7": {
+    "path": "zz13_box_lab/charts/chart7_stage3_50_50_split_autopsy.png",
+    "win_row": 151,
+    "win_dt_ny": "2026-09-01 06:00 PM EDT",
+    "win_leg_id": 15,
+    "loss_row": 3004,
+    "loss_dt_ny": "2026-11-24 09:30 AM EST",
+    "loss_leg_id": 261
+  }
+}

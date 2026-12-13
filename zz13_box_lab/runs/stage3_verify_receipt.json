@@ -1,0 +1,46 @@
+{
+  "script": "zz13_box_lab/verify_stage3_gate.py",
+  "elapsed_sec": 0.25,
+  "all_gates_passed": true,
+  "checks": {
+    "gate1_zero_banned": {
+      "passed": true,
+      "banned_parquet": 0,
+      "banned_extra_clues": 0
+    },
+    "gate2_zero_fut_in_inputs": {
+      "passed": true,
+      "extra_clue_cols_checked": 32,
+      "fut_leaks": 0
+    },
+    "gate3_shuffle_cfg_parity": {
+      "passed": true,
+      "stage3a_parity": true,
+      "stage3b_parity": true
+    },
+    "gate4_zero_argsort": {
+      "passed": true,
+      "argsort_calls_found": 0
+    },
+    "gate5_leg286_excluded": {
+      "passed": true,
+      "completed_legs": 286,
+      "excluded_leg_id": 286
+    },
+    "gate6_win_loss_dates_and_timing": {
+      "passed": true,
+      "stage3a_patterns_checked": 41,
+      "stage3b_splits_checked": 8
+    },
+    "gate7_5_png_charts": {
+      "passed": true,
+      "charts": {
+        "zz13_box_lab/charts/chart2b_missing_5_pair_patterns_and_mixed_chain.png": 520946,
+        "zz13_box_lab/charts/chart4_stage3_only_left_win_vs_loss.png": 291563,
+        "zz13_box_lab/charts/chart5_stage3_mid_swing_switch_win_vs_loss.png": 291024,
+        "zz13_box_lab/charts/chart6_stage3_top_box_pattern_win_vs_loss.png": 284417,
+        "zz13_box_lab/charts/chart7_stage3_50_50_split_autopsy.png": 290550
+      }
+    }
+  }
+}

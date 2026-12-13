@@ -1,0 +1,2359 @@
+{
+  "script": "zz13_box_lab/stage3b_50_50_clue_autopsy.py",
+  "elapsed_sec": 18.76,
+  "real_cfg": {
+    "n_shuffles": 100,
+    "shuffle_seed": 20261214,
+    "min_legs": 15,
+    "max_conds": 2,
+    "delete_one_min_gain_pct": 3.0,
+    "top_k_1clue_for_pairs": 14
+  },
+  "shuf_cfg": {
+    "n_shuffles": 100,
+    "shuffle_seed": 20261214,
+    "min_legs": 15,
+    "max_conds": 2,
+    "delete_one_min_gain_pct": 3.0,
+    "top_k_1clue_for_pairs": 14
+  },
+  "cfg_parity_verified": true,
+  "extra_clue_input_cols": [
+    "a5_pierce_near",
+    "a5_close_past_near",
+    "a6_pierce_near",
+    "a6_close_past_near",
+    "a5_time_pos",
+    "a6_time_pos",
+    "body_over_atr14",
+    "range_over_atr14",
+    "rev_candle_color",
+    "wick_rej_ratio",
+    "dist_p0_over_atr14",
+    "a5_h_over_prev_leg",
+    "a5_w_over_prev_leg",
+    "a6_h_over_a5_h",
+    "a6_w_over_a5_w",
+    "p5_ovlp_c5",
+    "p5_disj_c5",
+    "curr_over_prev_leg_h",
+    "curr_over_prev_leg_w",
+    "prev_leg_h_over_atr14",
+    "is_breakout_hh_ll",
+    "is_inside_lh_hl",
+    "p0_ext_count_so_far",
+    "had_disc_56_so_far",
+    "had_conn_56_so_far",
+    "bars_since_p0",
+    "bars_since_p1",
+    "is_asia_ny",
+    "is_london_ny",
+    "is_ny_session",
+    "vol_ratio_5_50",
+    "is_giant_spike"
+  ],
+  "human_clue_bank_size": 27,
+  "lgbm_detective_spotlight": {
+    "cv_folds": 5,
+    "oof_auc": 0.8237,
+    "top_15_features": [
+      {
+        "feature": "dist_p0_over_atr14",
+        "gain_share_pct": 58.3
+      },
+      {
+        "feature": "a5_h_over_prev_leg",
+        "gain_share_pct": 6.06
+      },
+      {
+        "feature": "bars_since_p0",
+        "gain_share_pct": 5.06
+      },
+      {
+        "feature": "a5_close_past_near",
+        "gain_share_pct": 4.58
+      },
+      {
+        "feature": "a6_time_pos",
+        "gain_share_pct": 3.81
+      },
+      {
+        "feature": "is_london_ny",
+        "gain_share_pct": 3.19
+      },
+      {
+        "feature": "curr_over_prev_leg_w",
+        "gain_share_pct": 3.04
+      },
+      {
+        "feature": "curr_over_prev_leg_h",
+        "gain_share_pct": 2.64
+      },
+      {
+        "feature": "p0_ext_count_so_far",
+        "gain_share_pct": 2.63
+      },
+      {
+        "feature": "a6_h_over_a5_h",
+        "gain_share_pct": 2.27
+      },
+      {
+        "feature": "a5_w_over_prev_leg",
+        "gain_share_pct": 2.23
+      },
+      {
+        "feature": "a6_close_past_near",
+        "gain_share_pct": 1.31
+      },
+      {
+        "feature": "a6_w_over_a5_w",
+        "gain_share_pct": 1.04
+      },
+      {
+        "feature": "rev_candle_color",
+        "gain_share_pct": 0.69
+      },
+      {
+        "feature": "range_over_atr14",
+        "gain_share_pct": 0.67
+      }
+    ]
+  },
+  "surviving_95pct_splits_count": 8,
+  "surviving_95pct_splits": [
+    {
+      "pattern": "13-5_vs_13-6_ONLY_Left_Wall_1000",
+      "type": "1-clue",
+      "clues": [
+        "Candle Closed Past 13-6 Near Price Wall"
+      ],
+      "single_clue_wrs_pct": null,
+      "unique_legs": 17,
+      "wins": 15,
+      "losses": 2,
+      "win_rate_pct": 88.24,
+      "chrono_split": {
+        "h1_legs": 8,
+        "h1_wr_pct": 100.0,
+        "h2_legs": 9,
+        "h2_wr_pct": 77.78
+      },
+      "refitted_shuffle_100x": {
+        "shuf_best_p50": 66.19,
+        "shuf_best_p95": 82.35,
+        "pct_shuffles_beaten": 98.0,
+        "passed_95pct_gate": true
+      },
+      "timing_and_pips": {
+        "med_candles_earlier": 3.0,
+        "med_pips_saved": 2.2,
+        "med_pips_saved_atr14": 0.51,
+        "med_stop_dist_p0_pips": 10.9,
+        "med_rem_profit_room_pips": 10.8
+      },
+      "win_examples": [
+        {
+          "row_idx": 76,
+          "tv_bar_index": 8195,
+          "leg_id": 7,
+          "leg_dir": -1,
+          "dt_ny": "2026-08-31 04:30 AM EDT",
+          "candles_earlier": 8,
+          "pips_saved": 5.5,
+          "stop_dist_p0_pips": 8.2,
+          "rem_profit_room_pips": 16.4
+        },
+        {
+          "row_idx": 1425,
+          "tv_bar_index": 9544,
+          "leg_id": 123,
+          "leg_dir": -1,
+          "dt_ny": "2026-10-08 09:30 AM EDT",
+          "candles_earlier": 1,
+          "pips_saved": 0.2,
+          "stop_dist_p0_pips": 13.6,
+          "rem_profit_room_pips": 3.5
+        },
+        {
+          "row_idx": 3181,
+          "tv_bar_index": 11300,
+          "leg_id": 274,
+          "leg_dir": 1,
+          "dt_ny": "2026-11-30 02:30 AM EST",
+          "candles_earlier": 8,
+          "pips_saved": 7.5,
+          "stop_dist_p0_pips": 8.6,
+          "rem_profit_room_pips": 10.0
+        }
+      ],
+      "loss_examples": [
+        {
+          "row_idx": 2040,
+          "tv_bar_index": 10159,
+          "leg_id": 182,
+          "leg_dir": 1,
+          "dt_ny": "2026-10-27 05:30 AM EDT",
+          "candles_earlier": 10,
+          "pips_saved": 8.2,
+          "stop_dist_p0_pips": 3.0,
+          "rem_profit_room_pips": 22.3
+        },
+        {
+          "row_idx": 2051,
+          "tv_bar_index": 10170,
+          "leg_id": 183,
+          "leg_dir": -1,
+          "dt_ny": "2026-10-27 11:00 AM EDT",
+          "candles_earlier": 19,
+          "pips_saved": -4.2,
+          "stop_dist_p0_pips": 4.7,
+          "rem_profit_room_pips": 10.4
+        }
+      ]
+    },
+    {
+      "pattern": "13-5_vs_13-6_Locked_Near_Corner_1010",
+      "type": "1-clue",
+      "clues": [
+        "Candle Closed Past 13-5 Near Price Wall"
+      ],
+      "single_clue_wrs_pct": null,
+      "unique_legs": 45,
+      "wins": 40,
+      "losses": 5,
+      "win_rate_pct": 88.89,
+      "chrono_split": {
+        "h1_legs": 23,
+        "h1_wr_pct": 91.3,
+        "h2_legs": 22,
+        "h2_wr_pct": 86.36
+      },
+      "refitted_shuffle_100x": {
+        "shuf_best_p50": 68.89,
+        "shuf_best_p95": 77.89,
+        "pct_shuffles_beaten": 100.0,
+        "passed_95pct_gate": true
+      },
+      "timing_and_pips": {
+        "med_candles_earlier": 4.0,
+        "med_pips_saved": 3.1,
+        "med_pips_saved_atr14": 0.72,
+        "med_stop_dist_p0_pips": 8.5,
+        "med_rem_profit_room_pips": 10.4
+      },
+      "win_examples": [
+        {
+          "row_idx": 4,
+          "tv_bar_index": 8123,
+          "leg_id": 0,
+          "leg_dir": 1,
+          "dt_ny": "2026-08-27 04:30 PM EDT",
+          "candles_earlier": 1,
+          "pips_saved": 4.7,
+          "stop_dist_p0_pips": 4.7,
+          "rem_profit_room_pips": 8.6
+        },
+        {
+          "row_idx": 1484,
+          "tv_bar_index": 9603,
+          "leg_id": 128,
+          "leg_dir": 1,
+          "dt_ny": "2026-10-09 03:00 PM EDT",
+          "candles_earlier": 2,
+          "pips_saved": -2.0,
+          "stop_dist_p0_pips": 11.9,
+          "rem_profit_room_pips": 13.8
+        },
+        {
+          "row_idx": 3237,
+          "tv_bar_index": 11356,
+          "leg_id": 279,
+          "leg_dir": -1,
+          "dt_ny": "2026-12-01 06:30 AM EST",
+          "candles_earlier": 2,
+          "pips_saved": 13.7,
+          "stop_dist_p0_pips": 12.8,
+          "rem_profit_room_pips": 46.5
+        }
+      ],
+      "loss_examples": [
+        {
+          "row_idx": 221,
+          "tv_bar_index": 8340,
+          "leg_id": 21,
+          "leg_dir": -1,
+          "dt_ny": "2026-09-03 05:00 AM EDT",
+          "candles_earlier": 11,
+          "pips_saved": 1.3,
+          "stop_dist_p0_pips": 16.0,
+          "rem_profit_room_pips": 3.9
+        },
+        {
+          "row_idx": 2208,
+          "tv_bar_index": 10327,
+          "leg_id": 193,
+          "leg_dir": -1,
+          "dt_ny": "2026-11-01 06:00 PM EST",
+          "candles_earlier": 52,
+          "pips_saved": -44.6,
+          "stop_dist_p0_pips": 8.5,
+          "rem_profit_room_pips": -41.6
+        },
+        {
+          "row_idx": 3196,
+          "tv_bar_index": 11315,
+          "leg_id": 276,
+          "leg_dir": 1,
+          "dt_ny": "2026-11-30 10:00 AM EST",
+          "candles_earlier": 10,
+          "pips_saved": 3.9,
+          "stop_dist_p0_pips": 14.2,
+          "rem_profit_room_pips": 13.3
+        }
+      ]
+    },
+    {
+      "pattern": "13-5_vs_13-6_Locked_Near_Corner_1010",
+      "type": "2-clue",
+      "clues": [
+        "Candle Closed Past 13-5 Near Price Wall",
+        "At Least 3 Candles After Bar 0 (Holding)"
+      ],
+      "single_clue_wrs_pct": [
+        88.89,
+        80.7
+      ],
+      "unique_legs": 38,
+      "wins": 36,
+      "losses": 2,
+      "win_rate_pct": 94.74,
+      "chrono_split": {
+        "h1_legs": 20,
+        "h1_wr_pct": 95.0,
+        "h2_legs": 18,
+        "h2_wr_pct": 94.44
+      },
+      "refitted_shuffle_100x": {
+        "shuf_best_p50": 85.71,
+        "shuf_best_p95": 93.82,
+        "pct_shuffles_beaten": 95.0,
+        "passed_95pct_gate": true
+      },
+      "timing_and_pips": {
+        "med_candles_earlier": 4.0,
+        "med_pips_saved": 2.4,
+        "med_pips_saved_atr14": 0.53,
+        "med_stop_dist_p0_pips": 9.4,
+        "med_rem_profit_room_pips": 8.85
+      },
+      "win_examples": [
+        {
+          "row_idx": 4,
+          "tv_bar_index": 8123,
+          "leg_id": 0,
+          "leg_dir": 1,
+          "dt_ny": "2026-08-27 04:30 PM EDT",
+          "candles_earlier": 1,
+          "pips_saved": 4.7,
+          "stop_dist_p0_pips": 4.7,
+          "rem_profit_room_pips": 8.6
+        },
+        {
+          "row_idx": 1484,
+          "tv_bar_index": 9603,
+          "leg_id": 128,
+          "leg_dir": 1,
+          "dt_ny": "2026-10-09 03:00 PM EDT",
+          "candles_earlier": 2,
+          "pips_saved": -2.0,
+          "stop_dist_p0_pips": 11.9,
+          "rem_profit_room_pips": 13.8
+        },
+        {
+          "row_idx": 3237,
+          "tv_bar_index": 11356,
+          "leg_id": 279,
+          "leg_dir": -1,
+          "dt_ny": "2026-12-01 06:30 AM EST",
+          "candles_earlier": 2,
+          "pips_saved": 13.7,
+          "stop_dist_p0_pips": 12.8,
+          "rem_profit_room_pips": 46.5
+        }
+      ],
+      "loss_examples": [
+        {
+          "row_idx": 221,
+          "tv_bar_index": 8340,
+          "leg_id": 21,
+          "leg_dir": -1,
+          "dt_ny": "2026-09-03 05:00 AM EDT",
+          "candles_earlier": 11,
+          "pips_saved": 1.3,
+          "stop_dist_p0_pips": 16.0,
+          "rem_profit_room_pips": 3.9
+        },
+        {
+          "row_idx": 2211,
+          "tv_bar_index": 10330,
+          "leg_id": 193,
+          "leg_dir": -1,
+          "dt_ny": "2026-11-01 07:30 PM EST",
+          "candles_earlier": 49,
+          "pips_saved": -48.0,
+          "stop_dist_p0_pips": 11.9,
+          "rem_profit_room_pips": -45.0
+        }
+      ]
+    },
+    {
+      "pattern": "13-5_vs_13-6_Completely_Inside_0000",
+      "type": "1-clue",
+      "clues": [
+        "Candle Closed Past 13-6 Near Price Wall"
+      ],
+      "single_clue_wrs_pct": null,
+      "unique_legs": 33,
+      "wins": 28,
+      "losses": 5,
+      "win_rate_pct": 84.85,
+      "chrono_split": {
+        "h1_legs": 13,
+        "h1_wr_pct": 84.62,
+        "h2_legs": 20,
+        "h2_wr_pct": 85.0
+      },
+      "refitted_shuffle_100x": {
+        "shuf_best_p50": 67.69,
+        "shuf_best_p95": 78.48,
+        "pct_shuffles_beaten": 100.0,
+        "passed_95pct_gate": true
+      },
+      "timing_and_pips": {
+        "med_candles_earlier": 4.0,
+        "med_pips_saved": 0.7,
+        "med_pips_saved_atr14": 0.26,
+        "med_stop_dist_p0_pips": 11.0,
+        "med_rem_profit_room_pips": 6.8
+      },
+      "win_examples": [
+        {
+          "row_idx": 6,
+          "tv_bar_index": 8125,
+          "leg_id": 1,
+          "leg_dir": -1,
+          "dt_ny": "2026-08-27 05:30 PM EDT",
+          "candles_earlier": 9,
+          "pips_saved": 8.8,
+          "stop_dist_p0_pips": 5.0,
+          "rem_profit_room_pips": 15.3
+        },
+        {
+          "row_idx": 1825,
+          "tv_bar_index": 9944,
+          "leg_id": 159,
+          "leg_dir": -1,
+          "dt_ny": "2026-10-20 06:00 PM EDT",
+          "candles_earlier": 4,
+          "pips_saved": 1.8,
+          "stop_dist_p0_pips": 14.5,
+          "rem_profit_room_pips": 5.0
+        },
+        {
+          "row_idx": 3192,
+          "tv_bar_index": 11311,
+          "leg_id": 275,
+          "leg_dir": -1,
+          "dt_ny": "2026-11-30 08:00 AM EST",
+          "candles_earlier": 1,
+          "pips_saved": 10.6,
+          "stop_dist_p0_pips": 12.5,
+          "rem_profit_room_pips": 26.9
+        }
+      ],
+      "loss_examples": [
+        {
+          "row_idx": 893,
+          "tv_bar_index": 9012,
+          "leg_id": 82,
+          "leg_dir": 1,
+          "dt_ny": "2026-09-23 06:00 AM EDT",
+          "candles_earlier": 22,
+          "pips_saved": 3.5,
+          "stop_dist_p0_pips": 5.2,
+          "rem_profit_room_pips": 4.6
+        },
+        {
+          "row_idx": 1877,
+          "tv_bar_index": 9996,
+          "leg_id": 165,
+          "leg_dir": -1,
+          "dt_ny": "2026-10-21 08:00 PM EDT",
+          "candles_earlier": 24,
+          "pips_saved": -8.7,
+          "stop_dist_p0_pips": 9.6,
+          "rem_profit_room_pips": 4.4
+        },
+        {
+          "row_idx": 2621,
+          "tv_bar_index": 10740,
+          "leg_id": 222,
+          "leg_dir": 1,
+          "dt_ny": "2026-11-12 09:00 AM EST",
+          "candles_earlier": 16,
+          "pips_saved": -3.0,
+          "stop_dist_p0_pips": 9.3,
+          "rem_profit_room_pips": 1.3
+        }
+      ]
+    },
+    {
+      "pattern": "13-5_vs_13-6_Completely_Inside_0000",
+      "type": "2-clue",
+      "clues": [
+        "Candle Closed Past 13-6 Near Price Wall",
+        "Small Quiet Candle (Range <= 0.8 Normal Candles)"
+      ],
+      "single_clue_wrs_pct": [
+        84.85,
+        50.0
+      ],
+      "unique_legs": 16,
+      "wins": 15,
+      "losses": 1,
+      "win_rate_pct": 93.75,
+      "chrono_split": {
+        "h1_legs": 6,
+        "h1_wr_pct": 100.0,
+        "h2_legs": 10,
+        "h2_wr_pct": 90.0
+      },
+      "refitted_shuffle_100x": {
+        "shuf_best_p50": 81.93,
+        "shuf_best_p95": 90.48,
+        "pct_shuffles_beaten": 98.0,
+        "passed_95pct_gate": true
+      },
+      "timing_and_pips": {
+        "med_candles_earlier": 8.5,
+        "med_pips_saved": -0.25,
+        "med_pips_saved_atr14": 0.0,
+        "med_stop_dist_p0_pips": 13.3,
+        "med_rem_profit_room_pips": 5.45
+      },
+      "win_examples": [
+        {
+          "row_idx": 8,
+          "tv_bar_index": 8127,
+          "leg_id": 1,
+          "leg_dir": -1,
+          "dt_ny": "2026-08-27 06:30 PM EDT",
+          "candles_earlier": 7,
+          "pips_saved": 3.9,
+          "stop_dist_p0_pips": 9.9,
+          "rem_profit_room_pips": 10.4
+        },
+        {
+          "row_idx": 1826,
+          "tv_bar_index": 9945,
+          "leg_id": 159,
+          "leg_dir": -1,
+          "dt_ny": "2026-10-20 06:30 PM EDT",
+          "candles_earlier": 3,
+          "pips_saved": 2.6,
+          "stop_dist_p0_pips": 13.7,
+          "rem_profit_room_pips": 5.8
+        },
+        {
+          "row_idx": 2877,
+          "tv_bar_index": 10996,
+          "leg_id": 251,
+          "leg_dir": -1,
+          "dt_ny": "2026-11-19 05:30 PM EST",
+          "candles_earlier": 12,
+          "pips_saved": -2.1,
+          "stop_dist_p0_pips": 12.0,
+          "rem_profit_room_pips": 5.8
+        }
+      ],
+      "loss_examples": [
+        {
+          "row_idx": 1877,
+          "tv_bar_index": 9996,
+          "leg_id": 165,
+          "leg_dir": -1,
+          "dt_ny": "2026-10-21 08:00 PM EDT",
+          "candles_earlier": 24,
+          "pips_saved": -8.7,
+          "stop_dist_p0_pips": 9.6,
+          "rem_profit_room_pips": 4.4
+        }
+      ]
+    },
+    {
+      "pattern": "Mixed_3Box_5-6_Floating_AND_6-7_Locked",
+      "type": "1-clue",
+      "clues": [
+        "Candle Closed Past 13-6 Near Price Wall"
+      ],
+      "single_clue_wrs_pct": null,
+      "unique_legs": 22,
+      "wins": 21,
+      "losses": 1,
+      "win_rate_pct": 95.45,
+      "chrono_split": {
+        "h1_legs": 7,
+        "h1_wr_pct": 100.0,
+        "h2_legs": 15,
+        "h2_wr_pct": 93.33
+      },
+      "refitted_shuffle_100x": {
+        "shuf_best_p50": 69.23,
+        "shuf_best_p95": 81.82,
+        "pct_shuffles_beaten": 100.0,
+        "passed_95pct_gate": true
+      },
+      "timing_and_pips": {
+        "med_candles_earlier": 3.0,
+        "med_pips_saved": 1.65,
+        "med_pips_saved_atr14": 0.4,
+        "med_stop_dist_p0_pips": 12.0,
+        "med_rem_profit_room_pips": 8.2
+      },
+      "win_examples": [
+        {
+          "row_idx": 6,
+          "tv_bar_index": 8125,
+          "leg_id": 1,
+          "leg_dir": -1,
+          "dt_ny": "2026-08-27 05:30 PM EDT",
+          "candles_earlier": 9,
+          "pips_saved": 8.8,
+          "stop_dist_p0_pips": 5.0,
+          "rem_profit_room_pips": 15.3
+        },
+        {
+          "row_idx": 2276,
+          "tv_bar_index": 10395,
+          "leg_id": 195,
+          "leg_dir": -1,
+          "dt_ny": "2026-11-03 04:00 AM EST",
+          "candles_earlier": 2,
+          "pips_saved": 5.0,
+          "stop_dist_p0_pips": 15.2,
+          "rem_profit_room_pips": 23.8
+        },
+        {
+          "row_idx": 3192,
+          "tv_bar_index": 11311,
+          "leg_id": 275,
+          "leg_dir": -1,
+          "dt_ny": "2026-11-30 08:00 AM EST",
+          "candles_earlier": 1,
+          "pips_saved": 10.6,
+          "stop_dist_p0_pips": 12.5,
+          "rem_profit_room_pips": 26.9
+        }
+      ],
+      "loss_examples": [
+        {
+          "row_idx": 1877,
+          "tv_bar_index": 9996,
+          "leg_id": 165,
+          "leg_dir": -1,
+          "dt_ny": "2026-10-21 08:00 PM EDT",
+          "candles_earlier": 24,
+          "pips_saved": -8.7,
+          "stop_dist_p0_pips": 9.6,
+          "rem_profit_room_pips": 4.4
+        }
+      ]
+    },
+    {
+      "pattern": "Mixed_3Box_5-6_Floating_AND_6-7_Locked",
+      "type": "2-clue",
+      "clues": [
+        "Candle Closed Past 13-6 Near Price Wall",
+        "Strong Candle Body (>= 0.7 Normal Candles)"
+      ],
+      "single_clue_wrs_pct": [
+        95.45,
+        42.62
+      ],
+      "unique_legs": 16,
+      "wins": 16,
+      "losses": 0,
+      "win_rate_pct": 100.0,
+      "chrono_split": {
+        "h1_legs": 5,
+        "h1_wr_pct": 100.0,
+        "h2_legs": 11,
+        "h2_wr_pct": 100.0
+      },
+      "refitted_shuffle_100x": {
+        "shuf_best_p50": 84.61,
+        "shuf_best_p95": 94.16,
+        "pct_shuffles_beaten": 98.0,
+        "passed_95pct_gate": true
+      },
+      "timing_and_pips": {
+        "med_candles_earlier": 3.0,
+        "med_pips_saved": 2.0,
+        "med_pips_saved_atr14": 0.5,
+        "med_stop_dist_p0_pips": 12.0,
+        "med_rem_profit_room_pips": 8.2
+      },
+      "win_examples": [
+        {
+          "row_idx": 7,
+          "tv_bar_index": 8126,
+          "leg_id": 1,
+          "leg_dir": -1,
+          "dt_ny": "2026-08-27 06:00 PM EDT",
+          "candles_earlier": 8,
+          "pips_saved": 3.4,
+          "stop_dist_p0_pips": 10.4,
+          "rem_profit_room_pips": 9.9
+        },
+        {
+          "row_idx": 1969,
+          "tv_bar_index": 10088,
+          "leg_id": 169,
+          "leg_dir": -1,
+          "dt_ny": "2026-10-25 06:00 PM EDT",
+          "candles_earlier": 11,
+          "pips_saved": -5.4,
+          "stop_dist_p0_pips": 25.8,
+          "rem_profit_room_pips": 0.9
+        },
+        {
+          "row_idx": 3116,
+          "tv_bar_index": 11235,
+          "leg_id": 269,
+          "leg_dir": -1,
+          "dt_ny": "2026-11-26 06:00 PM EST",
+          "candles_earlier": 2,
+          "pips_saved": 0.3,
+          "stop_dist_p0_pips": 12.2,
+          "rem_profit_room_pips": 19.1
+        }
+      ],
+      "loss_examples": []
+    },
+    {
+      "pattern": "13-5_Proj_Overlaps_13-5_Conf",
+      "type": "1-clue",
+      "clues": [
+        "At Least 5 Candles After Bar 0 (Holding)"
+      ],
+      "single_clue_wrs_pct": null,
+      "unique_legs": 125,
+      "wins": 96,
+      "losses": 29,
+      "win_rate_pct": 76.8,
+      "chrono_split": {
+        "h1_legs": 61,
+        "h1_wr_pct": 78.69,
+        "h2_legs": 64,
+        "h2_wr_pct": 75.0
+      },
+      "refitted_shuffle_100x": {
+        "shuf_best_p50": 66.19,
+        "shuf_best_p95": 71.2,
+        "pct_shuffles_beaten": 100.0,
+        "passed_95pct_gate": true
+      },
+      "timing_and_pips": {
+        "med_candles_earlier": 6.0,
+        "med_pips_saved": 1.9,
+        "med_pips_saved_atr14": 0.42,
+        "med_stop_dist_p0_pips": 7.9,
+        "med_rem_profit_room_pips": 8.6
+      },
+      "win_examples": [
+        {
+          "row_idx": 10,
+          "tv_bar_index": 8129,
+          "leg_id": 1,
+          "leg_dir": -1,
+          "dt_ny": "2026-08-27 07:30 PM EDT",
+          "candles_earlier": 5,
+          "pips_saved": 4.5,
+          "stop_dist_p0_pips": 9.3,
+          "rem_profit_room_pips": 11.0
+        },
+        {
+          "row_idx": 1576,
+          "tv_bar_index": 9695,
+          "leg_id": 138,
+          "leg_dir": 1,
+          "dt_ny": "2026-10-13 01:30 PM EDT",
+          "candles_earlier": 7,
+          "pips_saved": 5.6,
+          "stop_dist_p0_pips": 3.7,
+          "rem_profit_room_pips": 11.9
+        },
+        {
+          "row_idx": 3312,
+          "tv_bar_index": 11431,
+          "leg_id": 285,
+          "leg_dir": -1,
+          "dt_ny": "2026-12-02 08:00 PM EST",
+          "candles_earlier": 2,
+          "pips_saved": 1.9,
+          "stop_dist_p0_pips": 16.7,
+          "rem_profit_room_pips": null
+        }
+      ],
+      "loss_examples": [
+        {
+          "row_idx": 221,
+          "tv_bar_index": 8340,
+          "leg_id": 21,
+          "leg_dir": -1,
+          "dt_ny": "2026-09-03 05:00 AM EDT",
+          "candles_earlier": 11,
+          "pips_saved": 1.3,
+          "stop_dist_p0_pips": 16.0,
+          "rem_profit_room_pips": 3.9
+        },
+        {
+          "row_idx": 1878,
+          "tv_bar_index": 9997,
+          "leg_id": 165,
+          "leg_dir": -1,
+          "dt_ny": "2026-10-21 08:30 PM EDT",
+          "candles_earlier": 23,
+          "pips_saved": -9.7,
+          "stop_dist_p0_pips": 10.6,
+          "rem_profit_room_pips": 3.4
+        },
+        {
+          "row_idx": 3125,
+          "tv_bar_index": 11244,
+          "leg_id": 270,
+          "leg_dir": 1,
+          "dt_ny": "2026-11-26 10:30 PM EST",
+          "candles_earlier": 36,
+          "pips_saved": -10.1,
+          "stop_dist_p0_pips": 7.0,
+          "rem_profit_room_pips": -7.4
+        }
+      ]
+    }
+  ],
+  "autopsy_by_pattern": {
+    "13-5_vs_13-6_ONLY_Left_Wall_1000": {
+      "base_pattern": "13-5_vs_13-6_ONLY_Left_Wall_1000",
+      "base_unique_legs": 52,
+      "base_win_rate_pct": 38.46,
+      "best_1clue_split": {
+        "clues": [
+          "Candle Closed Past 13-6 Near Price Wall"
+        ],
+        "single_clue_wrs_pct": null,
+        "unique_legs": 17,
+        "wins": 15,
+        "losses": 2,
+        "win_rate_pct": 88.24,
+        "chrono_split": {
+          "h1_legs": 8,
+          "h1_wr_pct": 100.0,
+          "h2_legs": 9,
+          "h2_wr_pct": 77.78
+        },
+        "refitted_shuffle_100x": {
+          "shuf_best_p50": 66.19,
+          "shuf_best_p95": 82.35,
+          "pct_shuffles_beaten": 98.0,
+          "passed_95pct_gate": true
+        },
+        "timing_and_pips": {
+          "med_candles_earlier": 3.0,
+          "med_pips_saved": 2.2,
+          "med_pips_saved_atr14": 0.51,
+          "med_stop_dist_p0_pips": 10.9,
+          "med_rem_profit_room_pips": 10.8
+        },
+        "win_examples": [
+          {
+            "row_idx": 76,
+            "tv_bar_index": 8195,
+            "leg_id": 7,
+            "leg_dir": -1,
+            "dt_ny": "2026-08-31 04:30 AM EDT",
+            "candles_earlier": 8,
+            "pips_saved": 5.5,
+            "stop_dist_p0_pips": 8.2,
+            "rem_profit_room_pips": 16.4
+          },
+          {
+            "row_idx": 1425,
+            "tv_bar_index": 9544,
+            "leg_id": 123,
+            "leg_dir": -1,
+            "dt_ny": "2026-10-08 09:30 AM EDT",
+            "candles_earlier": 1,
+            "pips_saved": 0.2,
+            "stop_dist_p0_pips": 13.6,
+            "rem_profit_room_pips": 3.5
+          },
+          {
+            "row_idx": 3181,
+            "tv_bar_index": 11300,
+            "leg_id": 274,
+            "leg_dir": 1,
+            "dt_ny": "2026-11-30 02:30 AM EST",
+            "candles_earlier": 8,
+            "pips_saved": 7.5,
+            "stop_dist_p0_pips": 8.6,
+            "rem_profit_room_pips": 10.0
+          }
+        ],
+        "loss_examples": [
+          {
+            "row_idx": 2040,
+            "tv_bar_index": 10159,
+            "leg_id": 182,
+            "leg_dir": 1,
+            "dt_ny": "2026-10-27 05:30 AM EDT",
+            "candles_earlier": 10,
+            "pips_saved": 8.2,
+            "stop_dist_p0_pips": 3.0,
+            "rem_profit_room_pips": 22.3
+          },
+          {
+            "row_idx": 2051,
+            "tv_bar_index": 10170,
+            "leg_id": 183,
+            "leg_dir": -1,
+            "dt_ny": "2026-10-27 11:00 AM EDT",
+            "candles_earlier": 19,
+            "pips_saved": -4.2,
+            "stop_dist_p0_pips": 4.7,
+            "rem_profit_room_pips": 10.4
+          }
+        ]
+      },
+      "best_2clue_split": {
+        "clues": [
+          "Candle Closed Past 13-5 Near Price Wall",
+          "Bar 0 Side Wick Rejection (>= 40% of Candle)"
+        ],
+        "single_clue_wrs_pct": [
+          79.17,
+          50.0
+        ],
+        "unique_legs": 15,
+        "wins": 14,
+        "losses": 1,
+        "win_rate_pct": 93.33,
+        "chrono_split": {
+          "h1_legs": 9,
+          "h1_wr_pct": 88.89,
+          "h2_legs": 6,
+          "h2_wr_pct": 100.0
+        },
+        "refitted_shuffle_100x": {
+          "shuf_best_p50": 80.62,
+          "shuf_best_p95": 94.12,
+          "pct_shuffles_beaten": 90.0,
+          "passed_95pct_gate": false
+        },
+        "timing_and_pips": {
+          "med_candles_earlier": 4.0,
+          "med_pips_saved": 3.9,
+          "med_pips_saved_atr14": 1.01,
+          "med_stop_dist_p0_pips": 8.1,
+          "med_rem_profit_room_pips": 15.3
+        },
+        "win_examples": [
+          {
+            "row_idx": 81,
+            "tv_bar_index": 8200,
+            "leg_id": 7,
+            "leg_dir": -1,
+            "dt_ny": "2026-08-31 07:00 AM EDT",
+            "candles_earlier": 3,
+            "pips_saved": 4.4,
+            "stop_dist_p0_pips": 9.3,
+            "rem_profit_room_pips": 15.3
+          },
+          {
+            "row_idx": 1368,
+            "tv_bar_index": 9487,
+            "leg_id": 116,
+            "leg_dir": 1,
+            "dt_ny": "2026-10-07 05:00 AM EDT",
+            "candles_earlier": 4,
+            "pips_saved": 9.2,
+            "stop_dist_p0_pips": 5.2,
+            "rem_profit_room_pips": 22.5
+          },
+          {
+            "row_idx": 3182,
+            "tv_bar_index": 11301,
+            "leg_id": 274,
+            "leg_dir": 1,
+            "dt_ny": "2026-11-30 03:00 AM EST",
+            "candles_earlier": 7,
+            "pips_saved": 5.7,
+            "stop_dist_p0_pips": 10.4,
+            "rem_profit_room_pips": 8.2
+          }
+        ],
+        "loss_examples": [
+          {
+            "row_idx": 1049,
+            "tv_bar_index": 9168,
+            "leg_id": 91,
+            "leg_dir": -1,
+            "dt_ny": "2026-09-28 01:00 PM EDT",
+            "candles_earlier": 17,
+            "pips_saved": 0.9,
+            "stop_dist_p0_pips": 6.1,
+            "rem_profit_room_pips": 17.1
+          }
+        ]
+      }
+    },
+    "13-5_vs_13-6_Locked_Near_Corner_1010": {
+      "base_pattern": "13-5_vs_13-6_Locked_Near_Corner_1010",
+      "base_unique_legs": 74,
+      "base_win_rate_pct": 41.89,
+      "best_1clue_split": {
+        "clues": [
+          "Candle Closed Past 13-5 Near Price Wall"
+        ],
+        "single_clue_wrs_pct": null,
+        "unique_legs": 45,
+        "wins": 40,
+        "losses": 5,
+        "win_rate_pct": 88.89,
+        "chrono_split": {
+          "h1_legs": 23,
+          "h1_wr_pct": 91.3,
+          "h2_legs": 22,
+          "h2_wr_pct": 86.36
+        },
+        "refitted_shuffle_100x": {
+          "shuf_best_p50": 68.89,
+          "shuf_best_p95": 77.89,
+          "pct_shuffles_beaten": 100.0,
+          "passed_95pct_gate": true
+        },
+        "timing_and_pips": {
+          "med_candles_earlier": 4.0,
+          "med_pips_saved": 3.1,
+          "med_pips_saved_atr14": 0.72,
+          "med_stop_dist_p0_pips": 8.5,
+          "med_rem_profit_room_pips": 10.4
+        },
+        "win_examples": [
+          {
+            "row_idx": 4,
+            "tv_bar_index": 8123,
+            "leg_id": 0,
+            "leg_dir": 1,
+            "dt_ny": "2026-08-27 04:30 PM EDT",
+            "candles_earlier": 1,
+            "pips_saved": 4.7,
+            "stop_dist_p0_pips": 4.7,
+            "rem_profit_room_pips": 8.6
+          },
+          {
+            "row_idx": 1484,
+            "tv_bar_index": 9603,
+            "leg_id": 128,
+            "leg_dir": 1,
+            "dt_ny": "2026-10-09 03:00 PM EDT",
+            "candles_earlier": 2,
+            "pips_saved": -2.0,
+            "stop_dist_p0_pips": 11.9,
+            "rem_profit_room_pips": 13.8
+          },
+          {
+            "row_idx": 3237,
+            "tv_bar_index": 11356,
+            "leg_id": 279,
+            "leg_dir": -1,
+            "dt_ny": "2026-12-01 06:30 AM EST",
+            "candles_earlier": 2,
+            "pips_saved": 13.7,
+            "stop_dist_p0_pips": 12.8,
+            "rem_profit_room_pips": 46.5
+          }
+        ],
+        "loss_examples": [
+          {
+            "row_idx": 221,
+            "tv_bar_index": 8340,
+            "leg_id": 21,
+            "leg_dir": -1,
+            "dt_ny": "2026-09-03 05:00 AM EDT",
+            "candles_earlier": 11,
+            "pips_saved": 1.3,
+            "stop_dist_p0_pips": 16.0,
+            "rem_profit_room_pips": 3.9
+          },
+          {
+            "row_idx": 2208,
+            "tv_bar_index": 10327,
+            "leg_id": 193,
+            "leg_dir": -1,
+            "dt_ny": "2026-11-01 06:00 PM EST",
+            "candles_earlier": 52,
+            "pips_saved": -44.6,
+            "stop_dist_p0_pips": 8.5,
+            "rem_profit_room_pips": -41.6
+          },
+          {
+            "row_idx": 3196,
+            "tv_bar_index": 11315,
+            "leg_id": 276,
+            "leg_dir": 1,
+            "dt_ny": "2026-11-30 10:00 AM EST",
+            "candles_earlier": 10,
+            "pips_saved": 3.9,
+            "stop_dist_p0_pips": 14.2,
+            "rem_profit_room_pips": 13.3
+          }
+        ]
+      },
+      "best_2clue_split": {
+        "clues": [
+          "Candle Closed Past 13-5 Near Price Wall",
+          "At Least 3 Candles After Bar 0 (Holding)"
+        ],
+        "single_clue_wrs_pct": [
+          88.89,
+          80.7
+        ],
+        "unique_legs": 38,
+        "wins": 36,
+        "losses": 2,
+        "win_rate_pct": 94.74,
+        "chrono_split": {
+          "h1_legs": 20,
+          "h1_wr_pct": 95.0,
+          "h2_legs": 18,
+          "h2_wr_pct": 94.44
+        },
+        "refitted_shuffle_100x": {
+          "shuf_best_p50": 85.71,
+          "shuf_best_p95": 93.82,
+          "pct_shuffles_beaten": 95.0,
+          "passed_95pct_gate": true
+        },
+        "timing_and_pips": {
+          "med_candles_earlier": 4.0,
+          "med_pips_saved": 2.4,
+          "med_pips_saved_atr14": 0.53,
+          "med_stop_dist_p0_pips": 9.4,
+          "med_rem_profit_room_pips": 8.85
+        },
+        "win_examples": [
+          {
+            "row_idx": 4,
+            "tv_bar_index": 8123,
+            "leg_id": 0,
+            "leg_dir": 1,
+            "dt_ny": "2026-08-27 04:30 PM EDT",
+            "candles_earlier": 1,
+            "pips_saved": 4.7,
+            "stop_dist_p0_pips": 4.7,
+            "rem_profit_room_pips": 8.6
+          },
+          {
+            "row_idx": 1484,
+            "tv_bar_index": 9603,
+            "leg_id": 128,
+            "leg_dir": 1,
+            "dt_ny": "2026-10-09 03:00 PM EDT",
+            "candles_earlier": 2,
+            "pips_saved": -2.0,
+            "stop_dist_p0_pips": 11.9,
+            "rem_profit_room_pips": 13.8
+          },
+          {
+            "row_idx": 3237,
+            "tv_bar_index": 11356,
+            "leg_id": 279,
+            "leg_dir": -1,
+            "dt_ny": "2026-12-01 06:30 AM EST",
+            "candles_earlier": 2,
+            "pips_saved": 13.7,
+            "stop_dist_p0_pips": 12.8,
+            "rem_profit_room_pips": 46.5
+          }
+        ],
+        "loss_examples": [
+          {
+            "row_idx": 221,
+            "tv_bar_index": 8340,
+            "leg_id": 21,
+            "leg_dir": -1,
+            "dt_ny": "2026-09-03 05:00 AM EDT",
+            "candles_earlier": 11,
+            "pips_saved": 1.3,
+            "stop_dist_p0_pips": 16.0,
+            "rem_profit_room_pips": 3.9
+          },
+          {
+            "row_idx": 2211,
+            "tv_bar_index": 10330,
+            "leg_id": 193,
+            "leg_dir": -1,
+            "dt_ny": "2026-11-01 07:30 PM EST",
+            "candles_earlier": 49,
+            "pips_saved": -48.0,
+            "stop_dist_p0_pips": 11.9,
+            "rem_profit_room_pips": -45.0
+          }
+        ]
+      }
+    },
+    "13-5_vs_13-6_Locked_Far_Corner_0101": {
+      "base_pattern": "13-5_vs_13-6_Locked_Far_Corner_0101",
+      "base_unique_legs": 81,
+      "base_win_rate_pct": 20.99,
+      "best_1clue_split": {
+        "clues": [
+          "Candle Closed Past 13-6 Near Price Wall"
+        ],
+        "single_clue_wrs_pct": null,
+        "unique_legs": 19,
+        "wins": 15,
+        "losses": 4,
+        "win_rate_pct": 78.95,
+        "chrono_split": {
+          "h1_legs": 9,
+          "h1_wr_pct": 88.89,
+          "h2_legs": 10,
+          "h2_wr_pct": 70.0
+        },
+        "refitted_shuffle_100x": {
+          "shuf_best_p50": 65.12,
+          "shuf_best_p95": 78.95,
+          "pct_shuffles_beaten": 93.0,
+          "passed_95pct_gate": false
+        },
+        "timing_and_pips": {
+          "med_candles_earlier": 6.0,
+          "med_pips_saved": -0.1,
+          "med_pips_saved_atr14": -0.02,
+          "med_stop_dist_p0_pips": 11.9,
+          "med_rem_profit_room_pips": 7.0
+        },
+        "win_examples": [
+          {
+            "row_idx": 247,
+            "tv_bar_index": 8366,
+            "leg_id": 23,
+            "leg_dir": -1,
+            "dt_ny": "2026-09-03 06:00 PM EDT",
+            "candles_earlier": 6,
+            "pips_saved": 2.6,
+            "stop_dist_p0_pips": 14.5,
+            "rem_profit_room_pips": 10.4
+          },
+          {
+            "row_idx": 1391,
+            "tv_bar_index": 9510,
+            "leg_id": 118,
+            "leg_dir": 1,
+            "dt_ny": "2026-10-07 04:30 PM EDT",
+            "candles_earlier": 1,
+            "pips_saved": 6.6,
+            "stop_dist_p0_pips": 7.8,
+            "rem_profit_room_pips": 11.0
+          },
+          {
+            "row_idx": 3049,
+            "tv_bar_index": 11168,
+            "leg_id": 263,
+            "leg_dir": -1,
+            "dt_ny": "2026-11-25 08:30 AM EST",
+            "candles_earlier": 3,
+            "pips_saved": 9.4,
+            "stop_dist_p0_pips": 19.6,
+            "rem_profit_room_pips": 20.3
+          }
+        ],
+        "loss_examples": [
+          {
+            "row_idx": 1220,
+            "tv_bar_index": 9339,
+            "leg_id": 105,
+            "leg_dir": -1,
+            "dt_ny": "2026-10-02 02:30 AM EDT",
+            "candles_earlier": 15,
+            "pips_saved": -18.4,
+            "stop_dist_p0_pips": 13.8,
+            "rem_profit_room_pips": -3.9
+          },
+          {
+            "row_idx": 2393,
+            "tv_bar_index": 10512,
+            "leg_id": 203,
+            "leg_dir": -1,
+            "dt_ny": "2026-11-05 02:30 PM EST",
+            "candles_earlier": 18,
+            "pips_saved": -15.6,
+            "stop_dist_p0_pips": 20.6,
+            "rem_profit_room_pips": -3.0
+          },
+          {
+            "row_idx": 3141,
+            "tv_bar_index": 11260,
+            "leg_id": 270,
+            "leg_dir": 1,
+            "dt_ny": "2026-11-27 06:30 AM EST",
+            "candles_earlier": 20,
+            "pips_saved": -5.3,
+            "stop_dist_p0_pips": 14.8,
+            "rem_profit_room_pips": -2.6
+          }
+        ]
+      },
+      "best_2clue_split": {
+        "clues": [
+          "Candle Closed Past 13-6 Near Price Wall",
+          "At Least 3 Candles After Bar 0 (Holding)"
+        ],
+        "single_clue_wrs_pct": [
+          78.95,
+          63.64
+        ],
+        "unique_legs": 17,
+        "wins": 15,
+        "losses": 2,
+        "win_rate_pct": 88.24,
+        "chrono_split": {
+          "h1_legs": 8,
+          "h1_wr_pct": 100.0,
+          "h2_legs": 9,
+          "h2_wr_pct": 77.78
+        },
+        "refitted_shuffle_100x": {
+          "shuf_best_p50": 81.98,
+          "shuf_best_p95": 91.01,
+          "pct_shuffles_beaten": 83.0,
+          "passed_95pct_gate": false
+        },
+        "timing_and_pips": {
+          "med_candles_earlier": 3.0,
+          "med_pips_saved": -0.5,
+          "med_pips_saved_atr14": -0.14,
+          "med_stop_dist_p0_pips": 12.4,
+          "med_rem_profit_room_pips": 7.4
+        },
+        "win_examples": [
+          {
+            "row_idx": 250,
+            "tv_bar_index": 8369,
+            "leg_id": 23,
+            "leg_dir": -1,
+            "dt_ny": "2026-09-03 07:30 PM EDT",
+            "candles_earlier": 3,
+            "pips_saved": 2.2,
+            "stop_dist_p0_pips": 14.9,
+            "rem_profit_room_pips": 10.0
+          },
+          {
+            "row_idx": 1391,
+            "tv_bar_index": 9510,
+            "leg_id": 118,
+            "leg_dir": 1,
+            "dt_ny": "2026-10-07 04:30 PM EDT",
+            "candles_earlier": 1,
+            "pips_saved": 6.6,
+            "stop_dist_p0_pips": 7.8,
+            "rem_profit_room_pips": 11.0
+          },
+          {
+            "row_idx": 3050,
+            "tv_bar_index": 11169,
+            "leg_id": 263,
+            "leg_dir": -1,
+            "dt_ny": "2026-11-25 09:00 AM EST",
+            "candles_earlier": 2,
+            "pips_saved": 9.0,
+            "stop_dist_p0_pips": 20.0,
+            "rem_profit_room_pips": 19.9
+          }
+        ],
+        "loss_examples": [
+          {
+            "row_idx": 2393,
+            "tv_bar_index": 10512,
+            "leg_id": 203,
+            "leg_dir": -1,
+            "dt_ny": "2026-11-05 02:30 PM EST",
+            "candles_earlier": 18,
+            "pips_saved": -15.6,
+            "stop_dist_p0_pips": 20.6,
+            "rem_profit_room_pips": -3.0
+          },
+          {
+            "row_idx": 3141,
+            "tv_bar_index": 11260,
+            "leg_id": 270,
+            "leg_dir": 1,
+            "dt_ny": "2026-11-27 06:30 AM EST",
+            "candles_earlier": 20,
+            "pips_saved": -5.3,
+            "stop_dist_p0_pips": 14.8,
+            "rem_profit_room_pips": -2.6
+          }
+        ]
+      }
+    },
+    "13-5_vs_13-6_All_4_Sides_1111": {
+      "base_pattern": "13-5_vs_13-6_All_4_Sides_1111",
+      "base_unique_legs": 34,
+      "base_win_rate_pct": 20.59,
+      "best_1clue_split": {
+        "clues": [
+          "At Least 5 Candles After Bar 0 (Holding)"
+        ],
+        "single_clue_wrs_pct": null,
+        "unique_legs": 19,
+        "wins": 15,
+        "losses": 4,
+        "win_rate_pct": 78.95,
+        "chrono_split": {
+          "h1_legs": 11,
+          "h1_wr_pct": 72.73,
+          "h2_legs": 8,
+          "h2_wr_pct": 87.5
+        },
+        "refitted_shuffle_100x": {
+          "shuf_best_p50": 75.0,
+          "shuf_best_p95": 89.47,
+          "pct_shuffles_beaten": 60.0,
+          "passed_95pct_gate": false
+        },
+        "timing_and_pips": {
+          "med_candles_earlier": 7.0,
+          "med_pips_saved": 1.4,
+          "med_pips_saved_atr14": 0.38,
+          "med_stop_dist_p0_pips": 6.7,
+          "med_rem_profit_room_pips": 6.3
+        },
+        "win_examples": [
+          {
+            "row_idx": 472,
+            "tv_bar_index": 8591,
+            "leg_id": 42,
+            "leg_dir": 1,
+            "dt_ny": "2026-09-10 11:00 AM EDT",
+            "candles_earlier": 8,
+            "pips_saved": -5.2,
+            "stop_dist_p0_pips": 18.0,
+            "rem_profit_room_pips": 6.3
+          },
+          {
+            "row_idx": 1286,
+            "tv_bar_index": 9405,
+            "leg_id": 110,
+            "leg_dir": 1,
+            "dt_ny": "2026-10-05 12:00 PM EDT",
+            "candles_earlier": 5,
+            "pips_saved": 7.1,
+            "stop_dist_p0_pips": 4.1,
+            "rem_profit_room_pips": 13.1
+          },
+          {
+            "row_idx": 3301,
+            "tv_bar_index": 11420,
+            "leg_id": 284,
+            "leg_dir": 1,
+            "dt_ny": "2026-12-02 02:30 PM EST",
+            "candles_earlier": 5,
+            "pips_saved": 11.2,
+            "stop_dist_p0_pips": 7.5,
+            "rem_profit_room_pips": 14.7
+          }
+        ],
+        "loss_examples": [
+          {
+            "row_idx": 1005,
+            "tv_bar_index": 9124,
+            "leg_id": 89,
+            "leg_dir": -1,
+            "dt_ny": "2026-09-25 02:30 PM EDT",
+            "candles_earlier": 7,
+            "pips_saved": 5.8,
+            "stop_dist_p0_pips": 6.2,
+            "rem_profit_room_pips": 22.8
+          },
+          {
+            "row_idx": 1032,
+            "tv_bar_index": 9151,
+            "leg_id": 90,
+            "leg_dir": 1,
+            "dt_ny": "2026-09-28 04:30 AM EDT",
+            "candles_earlier": 15,
+            "pips_saved": 3.6,
+            "stop_dist_p0_pips": 3.5,
+            "rem_profit_room_pips": 11.5
+          },
+          {
+            "row_idx": 1744,
+            "tv_bar_index": 9863,
+            "leg_id": 152,
+            "leg_dir": 1,
+            "dt_ny": "2026-10-19 01:30 AM EDT",
+            "candles_earlier": 31,
+            "pips_saved": -8.4,
+            "stop_dist_p0_pips": 2.7,
+            "rem_profit_room_pips": -8.1
+          }
+        ]
+      },
+      "best_2clue_split": {
+        "clues": [
+          "Price Already Pulled >= 1.0 Normal Candle From Bar 0",
+          "At Least 5 Candles After Bar 0 (Holding)"
+        ],
+        "single_clue_wrs_pct": [
+          51.72,
+          78.95
+        ],
+        "unique_legs": 16,
+        "wins": 14,
+        "losses": 2,
+        "win_rate_pct": 87.5,
+        "chrono_split": {
+          "h1_legs": 10,
+          "h1_wr_pct": 80.0,
+          "h2_legs": 6,
+          "h2_wr_pct": 100.0
+        },
+        "refitted_shuffle_100x": {
+          "shuf_best_p50": 87.5,
+          "shuf_best_p95": 100.0,
+          "pct_shuffles_beaten": 47.0,
+          "passed_95pct_gate": false
+        },
+        "timing_and_pips": {
+          "med_candles_earlier": 6.5,
+          "med_pips_saved": 1.8,
+          "med_pips_saved_atr14": 0.45,
+          "med_stop_dist_p0_pips": 7.95,
+          "med_rem_profit_room_pips": 6.15
+        },
+        "win_examples": [
+          {
+            "row_idx": 472,
+            "tv_bar_index": 8591,
+            "leg_id": 42,
+            "leg_dir": 1,
+            "dt_ny": "2026-09-10 11:00 AM EDT",
+            "candles_earlier": 8,
+            "pips_saved": -5.2,
+            "stop_dist_p0_pips": 18.0,
+            "rem_profit_room_pips": 6.3
+          },
+          {
+            "row_idx": 1126,
+            "tv_bar_index": 9245,
+            "leg_id": 95,
+            "leg_dir": -1,
+            "dt_ny": "2026-09-30 03:30 AM EDT",
+            "candles_earlier": 2,
+            "pips_saved": -4.8,
+            "stop_dist_p0_pips": 6.7,
+            "rem_profit_room_pips": 2.8
+          },
+          {
+            "row_idx": 3301,
+            "tv_bar_index": 11420,
+            "leg_id": 284,
+            "leg_dir": 1,
+            "dt_ny": "2026-12-02 02:30 PM EST",
+            "candles_earlier": 5,
+            "pips_saved": 11.2,
+            "stop_dist_p0_pips": 7.5,
+            "rem_profit_room_pips": 14.7
+          }
+        ],
+        "loss_examples": [
+          {
+            "row_idx": 1005,
+            "tv_bar_index": 9124,
+            "leg_id": 89,
+            "leg_dir": -1,
+            "dt_ny": "2026-09-25 02:30 PM EDT",
+            "candles_earlier": 7,
+            "pips_saved": 5.8,
+            "stop_dist_p0_pips": 6.2,
+            "rem_profit_room_pips": 22.8
+          },
+          {
+            "row_idx": 1035,
+            "tv_bar_index": 9154,
+            "leg_id": 90,
+            "leg_dir": 1,
+            "dt_ny": "2026-09-28 06:00 AM EDT",
+            "candles_earlier": 12,
+            "pips_saved": 2.7,
+            "stop_dist_p0_pips": 4.4,
+            "rem_profit_room_pips": 10.6
+          }
+        ]
+      }
+    },
+    "13-5_vs_13-6_Completely_Inside_0000": {
+      "base_pattern": "13-5_vs_13-6_Completely_Inside_0000",
+      "base_unique_legs": 114,
+      "base_win_rate_pct": 31.58,
+      "best_1clue_split": {
+        "clues": [
+          "Candle Closed Past 13-6 Near Price Wall"
+        ],
+        "single_clue_wrs_pct": null,
+        "unique_legs": 33,
+        "wins": 28,
+        "losses": 5,
+        "win_rate_pct": 84.85,
+        "chrono_split": {
+          "h1_legs": 13,
+          "h1_wr_pct": 84.62,
+          "h2_legs": 20,
+          "h2_wr_pct": 85.0
+        },
+        "refitted_shuffle_100x": {
+          "shuf_best_p50": 67.69,
+          "shuf_best_p95": 78.48,
+          "pct_shuffles_beaten": 100.0,
+          "passed_95pct_gate": true
+        },
+        "timing_and_pips": {
+          "med_candles_earlier": 4.0,
+          "med_pips_saved": 0.7,
+          "med_pips_saved_atr14": 0.26,
+          "med_stop_dist_p0_pips": 11.0,
+          "med_rem_profit_room_pips": 6.8
+        },
+        "win_examples": [
+          {
+            "row_idx": 6,
+            "tv_bar_index": 8125,
+            "leg_id": 1,
+            "leg_dir": -1,
+            "dt_ny": "2026-08-27 05:30 PM EDT",
+            "candles_earlier": 9,
+            "pips_saved": 8.8,
+            "stop_dist_p0_pips": 5.0,
+            "rem_profit_room_pips": 15.3
+          },
+          {
+            "row_idx": 1825,
+            "tv_bar_index": 9944,
+            "leg_id": 159,
+            "leg_dir": -1,
+            "dt_ny": "2026-10-20 06:00 PM EDT",
+            "candles_earlier": 4,
+            "pips_saved": 1.8,
+            "stop_dist_p0_pips": 14.5,
+            "rem_profit_room_pips": 5.0
+          },
+          {
+            "row_idx": 3192,
+            "tv_bar_index": 11311,
+            "leg_id": 275,
+            "leg_dir": -1,
+            "dt_ny": "2026-11-30 08:00 AM EST",
+            "candles_earlier": 1,
+            "pips_saved": 10.6,
+            "stop_dist_p0_pips": 12.5,
+            "rem_profit_room_pips": 26.9
+          }
+        ],
+        "loss_examples": [
+          {
+            "row_idx": 893,
+            "tv_bar_index": 9012,
+            "leg_id": 82,
+            "leg_dir": 1,
+            "dt_ny": "2026-09-23 06:00 AM EDT",
+            "candles_earlier": 22,
+            "pips_saved": 3.5,
+            "stop_dist_p0_pips": 5.2,
+            "rem_profit_room_pips": 4.6
+          },
+          {
+            "row_idx": 1877,
+            "tv_bar_index": 9996,
+            "leg_id": 165,
+            "leg_dir": -1,
+            "dt_ny": "2026-10-21 08:00 PM EDT",
+            "candles_earlier": 24,
+            "pips_saved": -8.7,
+            "stop_dist_p0_pips": 9.6,
+            "rem_profit_room_pips": 4.4
+          },
+          {
+            "row_idx": 2621,
+            "tv_bar_index": 10740,
+            "leg_id": 222,
+            "leg_dir": 1,
+            "dt_ny": "2026-11-12 09:00 AM EST",
+            "candles_earlier": 16,
+            "pips_saved": -3.0,
+            "stop_dist_p0_pips": 9.3,
+            "rem_profit_room_pips": 1.3
+          }
+        ]
+      },
+      "best_2clue_split": {
+        "clues": [
+          "Candle Closed Past 13-6 Near Price Wall",
+          "Small Quiet Candle (Range <= 0.8 Normal Candles)"
+        ],
+        "single_clue_wrs_pct": [
+          84.85,
+          50.0
+        ],
+        "unique_legs": 16,
+        "wins": 15,
+        "losses": 1,
+        "win_rate_pct": 93.75,
+        "chrono_split": {
+          "h1_legs": 6,
+          "h1_wr_pct": 100.0,
+          "h2_legs": 10,
+          "h2_wr_pct": 90.0
+        },
+        "refitted_shuffle_100x": {
+          "shuf_best_p50": 81.93,
+          "shuf_best_p95": 90.48,
+          "pct_shuffles_beaten": 98.0,
+          "passed_95pct_gate": true
+        },
+        "timing_and_pips": {
+          "med_candles_earlier": 8.5,
+          "med_pips_saved": -0.25,
+          "med_pips_saved_atr14": 0.0,
+          "med_stop_dist_p0_pips": 13.3,
+          "med_rem_profit_room_pips": 5.45
+        },
+        "win_examples": [
+          {
+            "row_idx": 8,
+            "tv_bar_index": 8127,
+            "leg_id": 1,
+            "leg_dir": -1,
+            "dt_ny": "2026-08-27 06:30 PM EDT",
+            "candles_earlier": 7,
+            "pips_saved": 3.9,
+            "stop_dist_p0_pips": 9.9,
+            "rem_profit_room_pips": 10.4
+          },
+          {
+            "row_idx": 1826,
+            "tv_bar_index": 9945,
+            "leg_id": 159,
+            "leg_dir": -1,
+            "dt_ny": "2026-10-20 06:30 PM EDT",
+            "candles_earlier": 3,
+            "pips_saved": 2.6,
+            "stop_dist_p0_pips": 13.7,
+            "rem_profit_room_pips": 5.8
+          },
+          {
+            "row_idx": 2877,
+            "tv_bar_index": 10996,
+            "leg_id": 251,
+            "leg_dir": -1,
+            "dt_ny": "2026-11-19 05:30 PM EST",
+            "candles_earlier": 12,
+            "pips_saved": -2.1,
+            "stop_dist_p0_pips": 12.0,
+            "rem_profit_room_pips": 5.8
+          }
+        ],
+        "loss_examples": [
+          {
+            "row_idx": 1877,
+            "tv_bar_index": 9996,
+            "leg_id": 165,
+            "leg_dir": -1,
+            "dt_ny": "2026-10-21 08:00 PM EDT",
+            "candles_earlier": 24,
+            "pips_saved": -8.7,
+            "stop_dist_p0_pips": 9.6,
+            "rem_profit_room_pips": 4.4
+          }
+        ]
+      }
+    },
+    "Mixed_3Box_5-6_Floating_AND_6-7_Locked": {
+      "base_pattern": "Mixed_3Box_5-6_Floating_AND_6-7_Locked",
+      "base_unique_legs": 80,
+      "base_win_rate_pct": 32.5,
+      "best_1clue_split": {
+        "clues": [
+          "Candle Closed Past 13-6 Near Price Wall"
+        ],
+        "single_clue_wrs_pct": null,
+        "unique_legs": 22,
+        "wins": 21,
+        "losses": 1,
+        "win_rate_pct": 95.45,
+        "chrono_split": {
+          "h1_legs": 7,
+          "h1_wr_pct": 100.0,
+          "h2_legs": 15,
+          "h2_wr_pct": 93.33
+        },
+        "refitted_shuffle_100x": {
+          "shuf_best_p50": 69.23,
+          "shuf_best_p95": 81.82,
+          "pct_shuffles_beaten": 100.0,
+          "passed_95pct_gate": true
+        },
+        "timing_and_pips": {
+          "med_candles_earlier": 3.0,
+          "med_pips_saved": 1.65,
+          "med_pips_saved_atr14": 0.4,
+          "med_stop_dist_p0_pips": 12.0,
+          "med_rem_profit_room_pips": 8.2
+        },
+        "win_examples": [
+          {
+            "row_idx": 6,
+            "tv_bar_index": 8125,
+            "leg_id": 1,
+            "leg_dir": -1,
+            "dt_ny": "2026-08-27 05:30 PM EDT",
+            "candles_earlier": 9,
+            "pips_saved": 8.8,
+            "stop_dist_p0_pips": 5.0,
+            "rem_profit_room_pips": 15.3
+          },
+          {
+            "row_idx": 2276,
+            "tv_bar_index": 10395,
+            "leg_id": 195,
+            "leg_dir": -1,
+            "dt_ny": "2026-11-03 04:00 AM EST",
+            "candles_earlier": 2,
+            "pips_saved": 5.0,
+            "stop_dist_p0_pips": 15.2,
+            "rem_profit_room_pips": 23.8
+          },
+          {
+            "row_idx": 3192,
+            "tv_bar_index": 11311,
+            "leg_id": 275,
+            "leg_dir": -1,
+            "dt_ny": "2026-11-30 08:00 AM EST",
+            "candles_earlier": 1,
+            "pips_saved": 10.6,
+            "stop_dist_p0_pips": 12.5,
+            "rem_profit_room_pips": 26.9
+          }
+        ],
+        "loss_examples": [
+          {
+            "row_idx": 1877,
+            "tv_bar_index": 9996,
+            "leg_id": 165,
+            "leg_dir": -1,
+            "dt_ny": "2026-10-21 08:00 PM EDT",
+            "candles_earlier": 24,
+            "pips_saved": -8.7,
+            "stop_dist_p0_pips": 9.6,
+            "rem_profit_room_pips": 4.4
+          }
+        ]
+      },
+      "best_2clue_split": {
+        "clues": [
+          "Candle Closed Past 13-6 Near Price Wall",
+          "Strong Candle Body (>= 0.7 Normal Candles)"
+        ],
+        "single_clue_wrs_pct": [
+          95.45,
+          42.62
+        ],
+        "unique_legs": 16,
+        "wins": 16,
+        "losses": 0,
+        "win_rate_pct": 100.0,
+        "chrono_split": {
+          "h1_legs": 5,
+          "h1_wr_pct": 100.0,
+          "h2_legs": 11,
+          "h2_wr_pct": 100.0
+        },
+        "refitted_shuffle_100x": {
+          "shuf_best_p50": 84.61,
+          "shuf_best_p95": 94.16,
+          "pct_shuffles_beaten": 98.0,
+          "passed_95pct_gate": true
+        },
+        "timing_and_pips": {
+          "med_candles_earlier": 3.0,
+          "med_pips_saved": 2.0,
+          "med_pips_saved_atr14": 0.5,
+          "med_stop_dist_p0_pips": 12.0,
+          "med_rem_profit_room_pips": 8.2
+        },
+        "win_examples": [
+          {
+            "row_idx": 7,
+            "tv_bar_index": 8126,
+            "leg_id": 1,
+            "leg_dir": -1,
+            "dt_ny": "2026-08-27 06:00 PM EDT",
+            "candles_earlier": 8,
+            "pips_saved": 3.4,
+            "stop_dist_p0_pips": 10.4,
+            "rem_profit_room_pips": 9.9
+          },
+          {
+            "row_idx": 1969,
+            "tv_bar_index": 10088,
+            "leg_id": 169,
+            "leg_dir": -1,
+            "dt_ny": "2026-10-25 06:00 PM EDT",
+            "candles_earlier": 11,
+            "pips_saved": -5.4,
+            "stop_dist_p0_pips": 25.8,
+            "rem_profit_room_pips": 0.9
+          },
+          {
+            "row_idx": 3116,
+            "tv_bar_index": 11235,
+            "leg_id": 269,
+            "leg_dir": -1,
+            "dt_ny": "2026-11-26 06:00 PM EST",
+            "candles_earlier": 2,
+            "pips_saved": 0.3,
+            "stop_dist_p0_pips": 12.2,
+            "rem_profit_room_pips": 19.1
+          }
+        ],
+        "loss_examples": []
+      }
+    },
+    "13-5_Proj_Overlaps_13-5_Conf": {
+      "base_pattern": "13-5_Proj_Overlaps_13-5_Conf",
+      "base_unique_legs": 181,
+      "base_win_rate_pct": 29.28,
+      "best_1clue_split": {
+        "clues": [
+          "At Least 5 Candles After Bar 0 (Holding)"
+        ],
+        "single_clue_wrs_pct": null,
+        "unique_legs": 125,
+        "wins": 96,
+        "losses": 29,
+        "win_rate_pct": 76.8,
+        "chrono_split": {
+          "h1_legs": 61,
+          "h1_wr_pct": 78.69,
+          "h2_legs": 64,
+          "h2_wr_pct": 75.0
+        },
+        "refitted_shuffle_100x": {
+          "shuf_best_p50": 66.19,
+          "shuf_best_p95": 71.2,
+          "pct_shuffles_beaten": 100.0,
+          "passed_95pct_gate": true
+        },
+        "timing_and_pips": {
+          "med_candles_earlier": 6.0,
+          "med_pips_saved": 1.9,
+          "med_pips_saved_atr14": 0.42,
+          "med_stop_dist_p0_pips": 7.9,
+          "med_rem_profit_room_pips": 8.6
+        },
+        "win_examples": [
+          {
+            "row_idx": 10,
+            "tv_bar_index": 8129,
+            "leg_id": 1,
+            "leg_dir": -1,
+            "dt_ny": "2026-08-27 07:30 PM EDT",
+            "candles_earlier": 5,
+            "pips_saved": 4.5,
+            "stop_dist_p0_pips": 9.3,
+            "rem_profit_room_pips": 11.0
+          },
+          {
+            "row_idx": 1576,
+            "tv_bar_index": 9695,
+            "leg_id": 138,
+            "leg_dir": 1,
+            "dt_ny": "2026-10-13 01:30 PM EDT",
+            "candles_earlier": 7,
+            "pips_saved": 5.6,
+            "stop_dist_p0_pips": 3.7,
+            "rem_profit_room_pips": 11.9
+          },
+          {
+            "row_idx": 3312,
+            "tv_bar_index": 11431,
+            "leg_id": 285,
+            "leg_dir": -1,
+            "dt_ny": "2026-12-02 08:00 PM EST",
+            "candles_earlier": 2,
+            "pips_saved": 1.9,
+            "stop_dist_p0_pips": 16.7,
+            "rem_profit_room_pips": null
+          }
+        ],
+        "loss_examples": [
+          {
+            "row_idx": 221,
+            "tv_bar_index": 8340,
+            "leg_id": 21,
+            "leg_dir": -1,
+            "dt_ny": "2026-09-03 05:00 AM EDT",
+            "candles_earlier": 11,
+            "pips_saved": 1.3,
+            "stop_dist_p0_pips": 16.0,
+            "rem_profit_room_pips": 3.9
+          },
+          {
+            "row_idx": 1878,
+            "tv_bar_index": 9997,
+            "leg_id": 165,
+            "leg_dir": -1,
+            "dt_ny": "2026-10-21 08:30 PM EDT",
+            "candles_earlier": 23,
+            "pips_saved": -9.7,
+            "stop_dist_p0_pips": 10.6,
+            "rem_profit_room_pips": 3.4
+          },
+          {
+            "row_idx": 3125,
+            "tv_bar_index": 11244,
+            "leg_id": 270,
+            "leg_dir": 1,
+            "dt_ny": "2026-11-26 10:30 PM EST",
+            "candles_earlier": 36,
+            "pips_saved": -10.1,
+            "stop_dist_p0_pips": 7.0,
+            "rem_profit_room_pips": -7.4
+          }
+        ]
+      },
+      "best_2clue_split": {
+        "clues": [
+          "Candle Closed Past 13-6 Near Price Wall",
+          "Small Quiet Candle (Range <= 0.8 Normal Candles)"
+        ],
+        "single_clue_wrs_pct": [
+          74.23,
+          50.32
+        ],
+        "unique_legs": 57,
+        "wins": 51,
+        "losses": 6,
+        "win_rate_pct": 89.47,
+        "chrono_split": {
+          "h1_legs": 29,
+          "h1_wr_pct": 89.66,
+          "h2_legs": 28,
+          "h2_wr_pct": 89.29
+        },
+        "refitted_shuffle_100x": {
+          "shuf_best_p50": 80.81,
+          "shuf_best_p95": 90.43,
+          "pct_shuffles_beaten": 93.0,
+          "passed_95pct_gate": false
+        },
+        "timing_and_pips": {
+          "med_candles_earlier": 6.0,
+          "med_pips_saved": 0.7,
+          "med_pips_saved_atr14": 0.17,
+          "med_stop_dist_p0_pips": 11.5,
+          "med_rem_profit_room_pips": 7.4
+        },
+        "win_examples": [
+          {
+            "row_idx": 8,
+            "tv_bar_index": 8127,
+            "leg_id": 1,
+            "leg_dir": -1,
+            "dt_ny": "2026-08-27 06:30 PM EDT",
+            "candles_earlier": 7,
+            "pips_saved": 3.9,
+            "stop_dist_p0_pips": 9.9,
+            "rem_profit_room_pips": 10.4
+          },
+          {
+            "row_idx": 1429,
+            "tv_bar_index": 9548,
+            "leg_id": 124,
+            "leg_dir": 1,
+            "dt_ny": "2026-10-08 11:30 AM EDT",
+            "candles_earlier": 10,
+            "pips_saved": 5.3,
+            "stop_dist_p0_pips": 5.9,
+            "rem_profit_room_pips": 18.2
+          },
+          {
+            "row_idx": 3199,
+            "tv_bar_index": 11318,
+            "leg_id": 276,
+            "leg_dir": 1,
+            "dt_ny": "2026-11-30 11:30 AM EST",
+            "candles_earlier": 7,
+            "pips_saved": 6.5,
+            "stop_dist_p0_pips": 12.1,
+            "rem_profit_room_pips": 15.9
+          }
+        ],
+        "loss_examples": [
+          {
+            "row_idx": 222,
+            "tv_bar_index": 8341,
+            "leg_id": 21,
+            "leg_dir": -1,
+            "dt_ny": "2026-09-03 05:30 AM EDT",
+            "candles_earlier": 10,
+            "pips_saved": 2.4,
+            "stop_dist_p0_pips": 14.9,
+            "rem_profit_room_pips": 5.0
+          },
+          {
+            "row_idx": 1086,
+            "tv_bar_index": 9205,
+            "leg_id": 92,
+            "leg_dir": 1,
+            "dt_ny": "2026-09-29 07:30 AM EDT",
+            "candles_earlier": 18,
+            "pips_saved": 6.5,
+            "stop_dist_p0_pips": 6.8,
+            "rem_profit_room_pips": 7.9
+          },
+          {
+            "row_idx": 2440,
+            "tv_bar_index": 10559,
+            "leg_id": 207,
+            "leg_dir": -1,
+            "dt_ny": "2026-11-06 02:00 PM EST",
+            "candles_earlier": 9,
+            "pips_saved": -2.3,
+            "stop_dist_p0_pips": 9.5,
+            "rem_profit_room_pips": 12.7
+          }
+        ]
+      }
+    },
+    "13-5_vs_13-6_MidSwing_Disconnect": {
+      "base_pattern": "13-5_vs_13-6_MidSwing_Disconnect",
+      "base_unique_legs": 38,
+      "base_win_rate_pct": 26.32,
+      "best_1clue_split": {
+        "clues": [
+          "Price Already Pulled >= 0.6 Normal Candles From Bar 0"
+        ],
+        "single_clue_wrs_pct": null,
+        "unique_legs": 16,
+        "wins": 9,
+        "losses": 7,
+        "win_rate_pct": 56.25,
+        "chrono_split": {
+          "h1_legs": 5,
+          "h1_wr_pct": 20.0,
+          "h2_legs": 11,
+          "h2_wr_pct": 72.73
+        },
+        "refitted_shuffle_100x": {
+          "shuf_best_p50": 62.5,
+          "shuf_best_p95": 81.25,
+          "pct_shuffles_beaten": 21.0,
+          "passed_95pct_gate": false
+        },
+        "timing_and_pips": {
+          "med_candles_earlier": 9.5,
+          "med_pips_saved": 6.8,
+          "med_pips_saved_atr14": 1.35,
+          "med_stop_dist_p0_pips": 4.7,
+          "med_rem_profit_room_pips": 17.9
+        },
+        "win_examples": [
+          {
+            "row_idx": 341,
+            "tv_bar_index": 8460,
+            "leg_id": 31,
+            "leg_dir": -1,
+            "dt_ny": "2026-09-07 05:30 PM EDT",
+            "candles_earlier": 7,
+            "pips_saved": 8.4,
+            "stop_dist_p0_pips": 2.0,
+            "rem_profit_room_pips": 32.6
+          },
+          {
+            "row_idx": 2479,
+            "tv_bar_index": 10598,
+            "leg_id": 210,
+            "leg_dir": 1,
+            "dt_ny": "2026-11-09 09:30 AM EST",
+            "candles_earlier": 10,
+            "pips_saved": 18.8,
+            "stop_dist_p0_pips": 5.3,
+            "rem_profit_room_pips": 25.8
+          },
+          {
+            "row_idx": 3114,
+            "tv_bar_index": 11233,
+            "leg_id": 269,
+            "leg_dir": -1,
+            "dt_ny": "2026-11-26 05:00 PM EST",
+            "candles_earlier": 4,
+            "pips_saved": 3.9,
+            "stop_dist_p0_pips": 8.6,
+            "rem_profit_room_pips": 22.7
+          }
+        ],
+        "loss_examples": [
+          {
+            "row_idx": 130,
+            "tv_bar_index": 8249,
+            "leg_id": 13,
+            "leg_dir": -1,
+            "dt_ny": "2026-09-01 07:30 AM EDT",
+            "candles_earlier": 9,
+            "pips_saved": 6.2,
+            "stop_dist_p0_pips": 4.0,
+            "rem_profit_room_pips": 7.2
+          },
+          {
+            "row_idx": 1506,
+            "tv_bar_index": 9625,
+            "leg_id": 132,
+            "leg_dir": 1,
+            "dt_ny": "2026-10-12 02:30 AM EDT",
+            "candles_earlier": 29,
+            "pips_saved": -10.0,
+            "stop_dist_p0_pips": 2.1,
+            "rem_profit_room_pips": -3.4
+          },
+          {
+            "row_idx": 2955,
+            "tv_bar_index": 11074,
+            "leg_id": 258,
+            "leg_dir": 1,
+            "dt_ny": "2026-11-23 09:00 AM EST",
+            "candles_earlier": 12,
+            "pips_saved": 8.5,
+            "stop_dist_p0_pips": 4.8,
+            "rem_profit_room_pips": 12.4
+          }
+        ]
+      },
+      "best_2clue_split": {
+        "clues": [
+          "Breakout Swing (HH or LL Past Prior Pivot)",
+          "13-5 Projection Box Overlaps 13-5 Confirmed Box"
+        ],
+        "single_clue_wrs_pct": [
+          34.62,
+          39.13
+        ],
+        "unique_legs": 17,
+        "wins": 8,
+        "losses": 9,
+        "win_rate_pct": 47.06,
+        "chrono_split": {
+          "h1_legs": 6,
+          "h1_wr_pct": 33.33,
+          "h2_legs": 11,
+          "h2_wr_pct": 54.55
+        },
+        "refitted_shuffle_100x": {
+          "shuf_best_p50": 64.71,
+          "shuf_best_p95": 76.47,
+          "pct_shuffles_beaten": 5.9,
+          "passed_95pct_gate": false
+        },
+        "timing_and_pips": {
+          "med_candles_earlier": 12.0,
+          "med_pips_saved": 7.4,
+          "med_pips_saved_atr14": 1.17,
+          "med_stop_dist_p0_pips": 2.7,
+          "med_rem_profit_room_pips": 17.0
+        },
+        "win_examples": [
+          {
+            "row_idx": 341,
+            "tv_bar_index": 8460,
+            "leg_id": 31,
+            "leg_dir": -1,
+            "dt_ny": "2026-09-07 05:30 PM EDT",
+            "candles_earlier": 7,
+            "pips_saved": 8.4,
+            "stop_dist_p0_pips": 2.0,
+            "rem_profit_room_pips": 32.6
+          },
+          {
+            "row_idx": 2274,
+            "tv_bar_index": 10393,
+            "leg_id": 195,
+            "leg_dir": -1,
+            "dt_ny": "2026-11-03 03:00 AM EST",
+            "candles_earlier": 4,
+            "pips_saved": 11.9,
+            "stop_dist_p0_pips": 8.3,
+            "rem_profit_room_pips": 30.7
+          },
+          {
+            "row_idx": 3114,
+            "tv_bar_index": 11233,
+            "leg_id": 269,
+            "leg_dir": -1,
+            "dt_ny": "2026-11-26 05:00 PM EST",
+            "candles_earlier": 4,
+            "pips_saved": 3.9,
+            "stop_dist_p0_pips": 8.6,
+            "rem_profit_room_pips": 22.7
+          }
+        ],
+        "loss_examples": [
+          {
+            "row_idx": 562,
+            "tv_bar_index": 8681,
+            "leg_id": 53,
+            "leg_dir": -1,
+            "dt_ny": "2026-09-14 08:00 AM EDT",
+            "candles_earlier": 22,
+            "pips_saved": -0.3,
+            "stop_dist_p0_pips": 4.3,
+            "rem_profit_room_pips": 5.8
+          },
+          {
+            "row_idx": 1941,
+            "tv_bar_index": 10060,
+            "leg_id": 168,
+            "leg_dir": 1,
+            "dt_ny": "2026-10-23 04:00 AM EDT",
+            "candles_earlier": 25,
+            "pips_saved": -12.4,
+            "stop_dist_p0_pips": 1.7,
+            "rem_profit_room_pips": 12.8
+          },
+          {
+            "row_idx": 2999,
+            "tv_bar_index": 11118,
+            "leg_id": 261,
+            "leg_dir": -1,
+            "dt_ny": "2026-11-24 07:00 AM EST",
+            "candles_earlier": 13,
+            "pips_saved": 8.6,
+            "stop_dist_p0_pips": 0.1,
+            "rem_profit_room_pips": 16.0
+          }
+        ]
+      }
+    }
+  }
+}
